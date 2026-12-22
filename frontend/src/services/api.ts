@@ -59,6 +59,9 @@ export interface MetricsResponse {
 
 const LOCAL_CAMPAIGN_KEY = 'churnguard_campaign_history'
 let customersCache: ScoredCustomer[] | null = null
+let activeCustomers: ScoredCustomer[] | null = null
+let activeDatasetName = 'Telco'
+let activeDatasetRows = 7032
 let metricsCache: MetricsResponse | null = null
 
 async function loadJson<T>(path: string): Promise<T> {
@@ -70,12 +73,41 @@ async function loadJson<T>(path: string): Promise<T> {
 }
 
 async function getCustomers(): Promise<ScoredCustomer[]> {
+  if (activeCustomers) return activeCustomers
   if (!customersCache) {
     customersCache = await loadJson<ScoredCustomer[]>(
       '/data/scored_customers.json',
     )
   }
+
   return customersCache
+}
+
+export function setCustomerDataset(
+  customers: ScoredCustomer[],
+  sourceName: string,
+): void {
+  activeCustomers = customers
+  activeDatasetName = sourceName
+  activeDatasetRows = customers.length
+}
+
+export function resetCustomerDataset(): void {
+  activeCustomers = null
+  activeDatasetName = 'Telco'
+  activeDatasetRows = 7032
+}
+
+export function getDatasetSource(): {
+  name: string
+  rows: number
+  isTelco: boolean
+} {
+  return {
+    name: activeDatasetName,
+    rows: activeDatasetRows,
+    isTelco: activeCustomers === null,
+  }
 }
 
 function readLocalCampaigns(): CampaignRecord[] {
@@ -193,4 +225,7 @@ export const api = {
   draftOutreach,
   approveCampaign,
   campaignHistory: getCampaignHistory,
+  setCustomerDataset,
+  resetCustomerDataset,
+  getDatasetSource,
 }

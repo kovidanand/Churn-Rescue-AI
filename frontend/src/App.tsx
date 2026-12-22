@@ -1,9 +1,11 @@
 import {
   CheckCircle2,
   CircleAlert,
+  Download,
   Mail,
   Search,
   TrendingUp,
+  Upload,
   XCircle,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -28,6 +30,11 @@ import {
 } from './services/api'
 import { BrandLogo } from './components/BrandLogo'
 import { useAuth } from './context/AuthContext'
+import {
+  parseCustomerCsv,
+  SAMPLE_CSV,
+  type CsvImportError,
+} from './services/csvImport'
 
 type Tab = 'roi' | 'queue' | 'evaluation'
 
@@ -88,6 +95,12 @@ function App() {
   const [error, setError] = useState('')
   const [roiLoading, setRoiLoading] = useState(true)
   const [metricsLoading, setMetricsLoading] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [importErrors, setImportErrors] = useState<CsvImportError[]>([])
+  const [datasetSource, setDatasetSource] = useState(
+    api.getDatasetSource(),
+  )
+  const [datasetVersion, setDatasetVersion] = useState(0)
 
   useEffect(() => {
     api.health()
@@ -104,7 +117,7 @@ function App() {
       })
       .catch((reason: Error) => setError(reason.message))
       .finally(() => setRoiLoading(false))
-  }, [budget, threshold])
+  }, [budget, threshold, datasetVersion])
 
   useEffect(() => {
     if (tab !== 'evaluation') return
@@ -208,6 +221,39 @@ function App() {
     }
   }
 
+  const handleCsvImport = async (file: File) => {
+    setImportErrors([])
+    if (!file.name.toLowerCase().endsWith('.csv')) {
+      setImportErrors([{ row: 1, message: 'Select a .csv file.' }])
+      return
+    }
+    try {
+      const parsed = parseCustomerCsv(await file.text(), file.name)
+      if (!parsed.result) {
+        setImportErrors(parsed.errors)
+        return
+      }
+      api.setCustomerDataset(parsed.result.customers, parsed.result.sourceName)
+      setDatasetSource(api.getDatasetSource())
+      setSelectedId('')
+      setDatasetVersion((version) => version + 1)
+      setImportOpen(false)
+      showToast(`${parsed.result.sourceName} imported`)
+    } catch (reason) {
+      setImportErrors([
+        { row: 1, message: (reason as Error).message },
+      ])
+    }
+  }
+
+  const resetDataset = () => {
+    api.resetCustomerDataset()
+    setDatasetSource(api.getDatasetSource())
+    setSelectedId('')
+    setDatasetVersion((version) => version + 1)
+    setImportErrors([])
+  }
+
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#09090B]">
       <header className="sticky top-0 z-20 border-b border-[#18181B] bg-[#F7F7F5]/95 backdrop-blur">
@@ -216,6 +262,17 @@ function App() {
             <BrandLogo />
           </button>
           <div className="flex items-center gap-3">
+            <span className="hidden rounded-full border border-[#E4E4E7] bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-600 md:inline-flex">
+              {datasetSource.isTelco
+                ? `Telco · ${datasetSource.rows.toLocaleString()} rows`
+                : `${datasetSource.name} · ${datasetSource.rows} rows`}
+            </span>
+            <button
+              onClick={() => setImportOpen(true)}
+              className="inline-flex items-center gap-2 border border-[#09090B] bg-white px-3 py-2 text-xs font-semibold transition hover:bg-[#09090B] hover:text-white"
+            >
+              <Upload size={14} /> Import CSV
+            </button>
             <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${healthy ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
               <span className={`h-2 w-2 rounded-full ${healthy ? 'bg-emerald-500' : 'bg-red-500'}`} />
               Backend {healthy === null ? 'Checking' : healthy ? 'Healthy' : 'Offline'}
@@ -245,6 +302,60 @@ function App() {
           ))}
         </nav>
       </header>
+
+      {importOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/40 p-4">
+          <section role="dialog" aria-modal="true" aria-label="Import CSV" className="w-full max-w-xl border border-[#09090B] bg-[#F7F7F5] p-6 shadow-2xl">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#059669]">Workspace Data / CSV Import</p>
+                <h2 className="mt-2 text-xl font-semibold">Import subscriber dataset</h2>
+              </div>
+              <button onClick={() => setImportOpen(false)} aria-label="Close import dialog" className="p-1 hover:bg-zinc-200"><XCircle size={20} /></button>
+            </div>
+            <p className="mt-4 text-sm leading-6 text-slate-600">
+              Required columns: <span className="font-mono text-xs">customer_id, monthly_charges, tenure_months, contract, churn_probability, top_risk_reasons</span>.
+            </p>
+            <div className="mt-5 flex items-center justify-between border border-[#E4E4E7] bg-white p-4">
+              <span className="text-sm font-medium">Need a starter file?</span>
+              <a
+                href={`data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE_CSV)}`}
+                download="churnguard_sample.csv"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#059669] hover:underline"
+              >
+                <Download size={15} /> Download Sample CSV
+              </a>
+            </div>
+            <label className="mt-5 block border border-dashed border-[#09090B] bg-white p-6 text-center text-sm font-medium">
+              Choose .csv file
+              <input type="file" accept=".csv,text/csv" onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) void handleCsvImport(file)
+              }} className="mt-3 block w-full text-xs" />
+            </label>
+            {importErrors.length > 0 && (
+              <div className="mt-4 border border-red-300 bg-red-50 p-4">
+                <p className="text-sm font-semibold text-red-700">Import validation failed</p>
+                <ul className="mt-2 space-y-1 text-xs text-red-700">
+                  {importErrors.slice(0, 8).map((error, index) => (
+                    <li key={`${error.row}-${index}`}>Row {error.row}: {error.message}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="mt-5 flex items-center justify-between border-t border-[#E4E4E7] pt-5">
+              <span className="font-mono text-xs text-slate-500">
+                Active: {datasetSource.isTelco ? 'Telco · 7,032 rows' : `${datasetSource.name} · ${datasetSource.rows} rows`}
+              </span>
+              {!datasetSource.isTelco && (
+                <button onClick={resetDataset} className="text-xs font-semibold underline hover:text-[#059669]">
+                  Reset to Telco Dataset (7,032 rows)
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+      )}
 
       <main className="mx-auto max-w-[1500px] px-6 py-8">
         {error && (
