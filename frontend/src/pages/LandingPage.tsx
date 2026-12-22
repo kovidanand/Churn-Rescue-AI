@@ -20,8 +20,12 @@ const proof = [
 
 export function LandingPage() {
   const navigate = useNavigate()
-  const { user, isGuestDemo } = useAuth()
+  const { user, isGuestDemo, enterGuestDemo } = useAuth()
   const signedIn = Boolean(user || isGuestDemo)
+  const launchGuestDemo = () => {
+    enterGuestDemo()
+    navigate('/app')
+  }
 
   return (
     <div className="min-h-screen bg-white text-[#0F172A]">
@@ -66,7 +70,7 @@ export function LandingPage() {
               <Link to="/signup" className="rounded-lg bg-[#0F172A] px-6 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-slate-200">
                 Start Free / Sign Up <ArrowRight className="ml-1 inline h-4 w-4" />
               </Link>
-              <button onClick={() => navigate('/app')} className="rounded-lg border border-slate-300 px-6 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <button onClick={launchGuestDemo} className="rounded-lg border border-slate-300 px-6 py-3.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
                 Try Live Demo (No Sign-Up) →
               </button>
             </div>
@@ -147,7 +151,7 @@ export function LandingPage() {
             <h2 className="text-3xl font-bold">Ready to protect your recurring revenue?</h2>
             <p className="mt-3 text-slate-300">Explore the live product with no account or start your workspace.</p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <button onClick={() => navigate('/app')} className="rounded-lg bg-[#10B981] px-6 py-3 text-sm font-semibold text-[#0F172A]">Launch Live Demo</button>
+              <button onClick={launchGuestDemo} className="rounded-lg bg-[#10B981] px-6 py-3 text-sm font-semibold text-[#0F172A]">Launch Live Demo</button>
               <Link to="/signup" className="rounded-lg border border-slate-600 px-6 py-3 text-sm font-semibold text-white">Create Account</Link>
             </div>
           </div>

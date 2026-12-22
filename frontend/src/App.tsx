@@ -215,9 +215,17 @@ function App() {
             </span>
             <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
               {auth.isGuestDemo ? (
-                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Guest Demo</span>
+                <>
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Guest Demo</span>
+                  <button onClick={() => navigate('/signup')} className="text-xs font-semibold text-emerald-700">Sign Up</button>
+                </>
               ) : (
-                <span className="max-w-44 truncate text-xs text-slate-600">{auth.user?.email}</span>
+                <>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F172A] text-xs font-semibold text-white">
+                    {auth.user?.displayName?.charAt(0).toUpperCase() ?? auth.user?.email?.charAt(0).toUpperCase() ?? 'U'}
+                  </span>
+                  <span className="max-w-44 truncate text-xs text-slate-600">{auth.user?.email}</span>
+                </>
               )}
               <button onClick={async () => { await auth.logout(); navigate('/signin') }} className="text-xs font-semibold text-slate-700 hover:text-slate-950">Sign Out</button>
             </div>
