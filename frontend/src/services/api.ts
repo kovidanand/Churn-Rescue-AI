@@ -1,48 +1,25 @@
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+import {
+  addDoc,
+  collection,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  Timestamp,
+} from 'firebase/firestore'
+import { db } from './firebase'
+import {
+  draftRetentionEmail,
+  simulateBudget,
+  type EnrichedCustomer,
+  type GuardrailCheck,
+  type RoiSimulation,
+  type ScoredCustomer,
+} from './retentionEngine'
 
-export interface Customer {
-  customerID: string
-  tenure: number
-  MonthlyCharges: number
-  Contract: string
-  InternetService: string
-  TechSupport: string
-  PaymentMethod: string
-  churn_probability: number
-  top_risk_reasons: string[]
-  offer_name: string
-  offer_cost: number
-  save_rate: number
-  expected_6m_saved_revenue: number
-  net_expected_profit: number
-  eligible: boolean
-  allocated: boolean
-}
+export interface Customer extends EnrichedCustomer {}
 
-export interface RoiResponse {
-  summary: {
-    at_risk_mrr: number
-    recommended_spend: number
-    projected_net_savings: number
-    roi_multiplier: number
-    customers_targeted: number
-  }
-  segment_breakdown: Array<{
-    offer_name: string
-    customers: number
-    allocated: number
-    spend: number
-    projected_net_savings: number
-  }>
-  customers: Customer[]
-}
-
-export interface GuardrailCheck {
-  rule: string
-  passed: boolean
-  detail: string
-}
+export interface RoiResponse extends RoiSimulation {}
 
 export interface OutreachResponse {
   customer_id: string
@@ -66,51 +43,154 @@ export interface CampaignRecord {
 
 export interface MetricsResponse {
   best_model: string
-  models: Record<string, {
-    accuracy: number
-    precision: number
-    recall: number
-    f1_score: number
-    roc_auc: number
-  }>
+  models: Record<
+    string,
+    {
+      accuracy: number
+      precision: number
+      recall: number
+      f1_score: number
+      roc_auc: number
+    }
+  >
   top_feature_importances: Array<{ feature: string; importance: number }>
   threshold_vs_profit: Array<{ threshold: number; profit: number }>
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...init?.headers,
-    },
-  })
+const LOCAL_CAMPAIGN_KEY = 'churnrescue_campaign_history'
+let customersCache: ScoredCustomer[] | null = null
+let metricsCache: MetricsResponse | null = null
+
+async function loadJson<T>(path: string): Promise<T> {
+  const response = await fetch(path)
   if (!response.ok) {
-    throw new Error(`API request failed (${response.status})`)
+    throw new Error(`Could not load ${path} (${response.status})`)
   }
   return response.json() as Promise<T>
 }
 
+async function getCustomers(): Promise<ScoredCustomer[]> {
+  if (!customersCache) {
+    customersCache = await loadJson<ScoredCustomer[]>(
+      '/data/scored_customers.json',
+    )
+  }
+  return customersCache
+}
+
+function readLocalCampaigns(): CampaignRecord[] {
+  const raw = localStorage.getItem(LOCAL_CAMPAIGN_KEY)
+  if (!raw) return []
+  const parsed = JSON.parse(raw) as unknown
+  if (!Array.isArray(parsed)) {
+    throw new Error('Local campaign history is invalid')
+  }
+  return parsed as CampaignRecord[]
+}
+
+function writeLocalCampaign(campaign: CampaignRecord): void {
+  const history = readLocalCampaigns()
+  history.unshift(campaign)
+  localStorage.setItem(LOCAL_CAMPAIGN_KEY, JSON.stringify(history))
+}
+
+export async function checkHealth(): Promise<{
+  status: string
+  mode: string
+}> {
+  return { status: 'ok', mode: 'Firebase Serverless' }
+}
+
+export async function getRoiSimulation(
+  budget: number,
+  threshold: number,
+): Promise<RoiResponse> {
+  return simulateBudget(await getCustomers(), budget, threshold)
+}
+
+export async function getMetrics(): Promise<MetricsResponse> {
+  if (!metricsCache) {
+    metricsCache = await loadJson<MetricsResponse>('/data/metrics.json')
+  }
+  return metricsCache
+}
+
+export async function draftOutreach(
+  customerId: string,
+  budget: number,
+  threshold: number,
+): Promise<OutreachResponse> {
+  const customer = (await getCustomers()).find(
+    (item) => item.customerID === customerId,
+  )
+  if (!customer) throw new Error('Customer not found')
+
+  const enriched = simulateBudget([customer], budget, threshold).customers[0]
+  const draft = draftRetentionEmail(enriched)
+  return {
+    customer_id: customerId,
+    offer_name: enriched.offer_name,
+    email_body: `${draft.subject}\n\n${draft.body}`,
+    guardrails: draft.guardrails,
+    customer: enriched,
+  }
+}
+
+export async function approveCampaign(
+  payload: Omit<CampaignRecord, 'timestamp'>,
+): Promise<{ saved: boolean; campaign: CampaignRecord }> {
+  const campaign: CampaignRecord = {
+    ...payload,
+    timestamp: new Date().toISOString(),
+  }
+
+  if (db) {
+    try {
+      await addDoc(collection(db, 'campaigns'), {
+        ...payload,
+        timestamp: serverTimestamp(),
+      })
+      return { saved: true, campaign }
+    } catch {
+      // Firestore rules may restrict writes; local demo persistence remains available.
+    }
+  }
+
+  writeLocalCampaign(campaign)
+  return { saved: true, campaign }
+}
+
+export async function getCampaignHistory(): Promise<CampaignRecord[]> {
+  if (db) {
+    try {
+      const snapshot = await getDocs(
+        query(collection(db, 'campaigns'), orderBy('timestamp', 'desc')),
+      )
+      return snapshot.docs.map((document) => {
+        const data = document.data() as Omit<CampaignRecord, 'timestamp'> & {
+          timestamp?: Timestamp | string
+        }
+        return {
+          ...data,
+          timestamp:
+            data.timestamp instanceof Timestamp
+              ? data.timestamp.toDate().toISOString()
+              : String(data.timestamp ?? ''),
+        }
+      })
+    } catch {
+      // Restricted Firestore reads fall back to local demo history.
+    }
+  }
+
+  return readLocalCampaigns()
+}
+
 export const api = {
-  health: () => request<{ status: string }>('/api/health'),
-  roiSimulation: (budget: number, threshold: number) =>
-    request<RoiResponse>(
-      `/api/roi-simulation?budget=${budget}&threshold=${threshold}`,
-    ),
-  metrics: () => request<MetricsResponse>('/api/metrics'),
-  draftOutreach: (customer_id: string, budget: number, threshold: number) =>
-    request<OutreachResponse>('/api/outreach/draft', {
-      method: 'POST',
-      body: JSON.stringify({ customer_id, budget, threshold }),
-    }),
-  approveCampaign: (campaign: Omit<CampaignRecord, 'timestamp'>) =>
-    request<{ saved: boolean; campaign: CampaignRecord }>(
-      '/api/campaigns/approve',
-      {
-        method: 'POST',
-        body: JSON.stringify(campaign),
-      },
-    ),
-  campaignHistory: () =>
-    request<CampaignRecord[]>('/api/campaigns/history'),
+  health: checkHealth,
+  roiSimulation: getRoiSimulation,
+  metrics: getMetrics,
+  draftOutreach,
+  approveCampaign,
+  campaignHistory: getCampaignHistory,
 }

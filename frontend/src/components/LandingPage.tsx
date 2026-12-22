@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   TrendingUp,
 } from 'lucide-react'
-import { API_BASE_URL } from '../services/api'
 import { BrandLogo } from './BrandLogo'
 
 type LandingPageProps = {
@@ -132,7 +131,7 @@ export function LandingPage({ onLaunch, onMetrics }: LandingPageProps) {
           <span>Built by Kovid Anand • ChurnRescue AI</span>
           <div className="flex gap-5">
             <a href="https://github.com/kovidanand/Churn-Rescue-AI" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-slate-950"><Code2 className="h-4 w-4" /> GitHub</a>
-            <a href={`${API_BASE_URL}/api/health`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-slate-950"><ShieldCheck className="h-4 w-4" /> Live API Health</a>
+            <a href={`${window.location.origin}/api/health`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-slate-950"><ShieldCheck className="h-4 w-4" /> Live API Health</a>
           </div>
         </div>
       </footer>

@@ -1,45 +1,43 @@
-# ChurnRescue AI — Profit-Aware Retention Engine
+# ChurnRescue AI — 100% Firebase Serverless
 
-ChurnRescue AI is a full-stack retention decision platform that combines predictive churn modeling, profit-aware offer routing, AI-assisted outreach, and human approval workflows. It helps retention teams direct limited intervention budgets toward customers where the expected value exceeds the cost.
+ChurnRescue AI is a production-style retention decision platform that runs entirely on the Firebase Spark (free) plan. It combines calibrated machine learning, profit-aware offer routing, deterministic policy guardrails, Firebase Authentication, and Firestore campaign audit trails.
 
-**Live frontend:** https://churn-rescue-ai.web.app  
-**Backend:** Render-ready via `render.yaml`
-
-## Product Highlights
-
-- Predictive churn scoring using a trained Telco customer churn model
-- Four-segment offer router with budget-constrained allocation
-- Expected 6-month revenue savings and net-profit calculations
-- Gemini-powered outreach drafting with deterministic offline fallback
-- Guardrails for unauthorized discounts and refund promises
-- Human approval/dismissal workflow with campaign history
-- Executive dashboard for budget, ROI, segment, model, and threshold analysis
+**Live application:** https://churn-rescue-ai.web.app  
+**Source repository:** https://github.com/kovidanand/Churn-Rescue-AI
 
 ## Architecture
 
 ```text
-React + TypeScript + Tailwind
-        |
-        | REST / JSON
-        v
-FastAPI + Pydantic
-        |
-        +-- sklearn artifacts and profit-aware optimizer
-        +-- Gemini outreach and policy guardrails
-        +-- Firebase Admin / local JSON campaign persistence
+Python ML Pipeline (offline / reproducible)
+  -> Logistic Regression + Random Forest evaluation
+  -> committed scored_customers.json + metrics.json
+
+Firebase Hosting
+  -> React + TypeScript SPA
+  -> static ML JSON artifacts
+  -> deterministic TypeScript retention engine
+
+Firebase Authentication
+  -> email/password, Google, password reset, guest demo
+
+Cloud Firestore
+  -> campaign approvals / dismissals
+  -> localStorage fallback when Firestore permissions are restricted
 ```
 
-The frontend is hosted on Firebase Hosting. The FastAPI service is configured for one-click deployment on Render. The backend reads committed, pre-trained artifacts, so a Render instance does not need to retrain the model on startup.
+There is no Render service and no external application backend. The Python backend remains in the repository only for offline model training and data science reproducibility.
 
-## Core Workflow
+## Product Workflow
 
-1. The backend loads the committed scored customer artifact.
-2. The optimizer assigns each customer to one of four offer segments.
-3. Eligible customers are sorted by net expected profit and allocated until the monthly budget is reached.
-4. A retention manager reviews the customer, drafts outreach, and checks policy guardrails.
-5. Approved or dismissed campaigns are persisted to Firestore when configured, or to a local JSON fallback.
+1. The offline Python pipeline cleans the Telco dataset and trains three models.
+2. `backend/ml/artifacts/scored_customers.json` and `metrics.json` are copied into `frontend/public/data/`.
+3. Firebase Hosting serves the static JSON and React application.
+4. The TypeScript retention engine assigns one of four offers and allocates a monthly budget by net expected profit.
+5. A deterministic email template is grounded in the customer’s risk reasons and assigned offer.
+6. Guardrails block unauthorized discount language and refund promises.
+7. Authenticated analysts or guest demo users approve/dismiss campaigns, which are logged to Firestore or localStorage.
 
-## Offer Segmentation
+## Profit-Aware Offer Router
 
 | Segment | Eligibility | Cost | Estimated save rate |
 | --- | --- | --- | --- |
@@ -48,50 +46,46 @@ The frontend is hosted on Firebase Hosting. The FastAPI service is configured fo
 | Onboarding Guide | 35%-threshold risk, tenure <= 12 months | $0 | 20% |
 | No Offer / Protect Margin | Low risk or cost exceeds expected savings | $0 | 0% |
 
+The engine calculates:
+
+```text
+expected_6m_saved_revenue =
+  churn_probability * save_rate * (6 * MonthlyCharges)
+
+net_expected_profit =
+  expected_6m_saved_revenue - offer_cost
+```
+
+Eligible customers are sorted by net expected profit and allocated until the monthly budget is reached.
+
 ## Repository Layout
 
 ```text
 backend/
-  main.py                  FastAPI application and endpoints
-  services/
-    optimizer.py           Offer routing and budget simulation
-    ai_outreach.py         Gemini drafting + guardrails
-    firebase_db.py         Firestore/local persistence
-  ml/
-    train.py               Reproducible model training pipeline
-    artifacts/             Committed model and evaluation artifacts
-  tests/test_api.py        Endpoint and guardrail tests
+  ml/train.py                    Offline reproducible ML training
+  ml/artifacts/                 Committed model/evaluation artifacts
 
 frontend/
+  public/data/
+    scored_customers.json        Static scored customer artifact
+    metrics.json                 Static model metrics artifact
   src/
-    App.tsx                Three-tab dashboard
-    services/api.ts        Typed backend client
-    services/firebase.ts   Optional Firebase Web SDK setup
+    context/AuthContext.tsx      Firebase Authentication state
+    pages/LandingPage.tsx        Executive SaaS landing page
+    pages/AuthPage.tsx           Sign-in / sign-up
+    components/DashboardShell.tsx
+    services/firebase.ts         Firebase app, Auth, Analytics, Firestore
+    services/retentionEngine.ts  Deterministic TypeScript business engine
+    services/api.ts              Static data + Firestore/localStorage API
 
 data/
   WA_Fn-UseC_-Telco-Customer-Churn.csv
 
-render.yaml                Render backend blueprint
-firebase.json              Firebase Hosting configuration
-.firebaserc                Firebase project mapping
+firebase.json                    Firebase Hosting SPA routing
+.firebaserc                      Firebase project mapping
 ```
 
 ## Local Development
-
-### Backend
-
-```powershell
-.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-.venv\Scripts\python.exe -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-Run backend tests:
-
-```powershell
-.venv\Scripts\python.exe -m pytest -v backend/tests/test_api.py
-```
-
-### Frontend
 
 ```powershell
 cd frontend
@@ -99,69 +93,58 @@ npm install
 npm run dev
 ```
 
-The frontend defaults to `http://127.0.0.1:8000`. Set `VITE_API_BASE_URL` in `frontend/.env` to override it.
+The frontend reads static data from `frontend/public/data/` and Firebase configuration from `frontend/.env.local`. No backend server is required.
 
-## Environment Variables
+## Firebase Configuration
 
-### Backend
+The app uses Firebase Web SDK configuration from `frontend/.env.local` for development and `frontend/.env.production` for Hosting builds.
 
-| Variable | Purpose |
-| --- | --- |
-| `GEMINI_API_KEY` | Enables Gemini outreach drafting; omitted values use the deterministic fallback |
-| `GOOGLE_APPLICATION_CREDENTIALS` | Optional Firebase Admin credential path |
+Required variables:
 
-For Firebase Admin, a repository-root `service_account.json` is also detected when present. If neither configuration exists, campaign records persist to `backend/data/approved_campaigns.json`.
+```env
+VITE_FIREBASE_API_KEY
+VITE_FIREBASE_AUTH_DOMAIN
+VITE_FIREBASE_PROJECT_ID
+VITE_FIREBASE_STORAGE_BUCKET
+VITE_FIREBASE_MESSAGING_SENDER_ID
+VITE_FIREBASE_APP_ID
+VITE_FIREBASE_MEASUREMENT_ID
+```
 
-### Frontend
+Firestore writes are attempted first. If project rules restrict access, campaign approvals and dismissals fall back to browser `localStorage`, keeping Guest Demo mode fully usable.
 
-| Variable | Purpose |
-| --- | --- |
-| `VITE_API_BASE_URL` | FastAPI base URL |
-| `VITE_FIREBASE_*` | Optional Firebase Web SDK configuration |
+## Model Reproducibility
 
-Never commit `.env`, `frontend/.env`, or service-account credentials.
-
-## API
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Backend health check |
-| GET | `/api/roi-simulation` | Budget simulation and enriched customer offers |
-| GET | `/api/metrics` | Model comparison and evaluation metrics |
-| POST | `/api/outreach/draft` | Draft outreach and return guardrail results |
-| POST | `/api/campaigns/approve` | Persist approved or dismissed campaign decisions |
-| GET | `/api/campaigns/history` | Retrieve campaign history |
-
-## Production Deployment
-
-### Render API
-
-1. Create a new Blueprint from this repository.
-2. Render reads `render.yaml`.
-3. Set `GEMINI_API_KEY` in the Render dashboard when Gemini drafting is desired.
-4. Deploy the `churn-rescue-api` service.
-
-### Firebase Hosting
-
-1. Build the frontend with `npm run build`.
-2. Set `VITE_API_BASE_URL` to the deployed Render API URL before building.
-3. Run `firebase deploy --only hosting`.
-
-The committed `firebase.json` publishes `frontend/dist` and rewrites all routes to `index.html`.
-
-## Model & Evaluation
-
-The training pipeline compares:
+The offline pipeline compares:
 
 - Majority-class baseline
-- Logistic Regression with scaling and one-hot encoding
+- Logistic Regression with StandardScaler and OneHotEncoder
 - Random Forest Classifier
 
-Evaluation includes accuracy, precision, recall, F1-score, ROC-AUC, threshold-vs-profit, and top feature importances. The trained model and evaluation artifacts are committed under `backend/ml/artifacts/`.
+The committed evaluation output reports a `0.8351` ROC-AUC for Logistic Regression. Run the offline pipeline with:
+
+```powershell
+.venv\Scripts\python.exe backend/ml/train.py
+```
+
+The live frontend does not retrain or invoke Python.
+
+## Production Build & Deployment
+
+```powershell
+cd frontend
+npm run build
+
+cd ..
+firebase deploy --only hosting
+```
+
+Firebase Hosting publishes `frontend/dist`, with SPA rewrites to `index.html`.
 
 ## Responsible AI
 
-- AI-generated outreach is grounded only in committed customer risk reasons.
-- The policy guardrail layer blocks unauthorized discount language and refund promises.
-- Human approval remains required before a campaign is logged.
-- The application has a deterministic offline fallback when Gemini is unavailable.
+- Email copy is grounded only in the customer’s committed `top_risk_reasons`.
+- Offer language is limited to the assigned offer.
+- Guardrails block unauthorized discounts and refund promises.
+- Human approval remains required before campaign audit logging.
+- Guest Demo mode is isolated from authenticated account state.

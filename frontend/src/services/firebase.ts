@@ -25,7 +25,8 @@ const app = configured
   ? getApps()[0] ?? initializeApp(firebaseConfig)
   : null
 
-export const firebaseDb = app ? getFirestore(app) : null
+export const db = app ? getFirestore(app) : null
+export const firebaseDb = db
 export const auth = app ? getAuth(app) : null
 export const googleProvider = new GoogleAuthProvider()
 
