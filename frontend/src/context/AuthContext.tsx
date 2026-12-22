@@ -20,14 +20,12 @@ import { auth, googleProvider } from '../services/firebase'
 
 type AuthContextValue = {
   user: User | null
-  isGuestDemo: boolean
   loading: boolean
   error: string
   signUpWithEmail: (name: string, email: string, password: string) => Promise<void>
   signInWithEmail: (email: string, password: string) => Promise<void>
   signInWithGoogle: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
-  enterGuestDemo: () => void
   logout: () => Promise<void>
   clearError: () => void
 }
@@ -54,9 +52,6 @@ export function authErrorMessage(error: unknown): string {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [isGuestDemo, setIsGuestDemo] = useState(
-    () => localStorage.getItem('churnrescue_guest') === 'true',
-  )
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -75,8 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError('')
     try {
       await action()
-      setIsGuestDemo(false)
-      localStorage.removeItem('churnrescue_guest')
     } catch (reason) {
       setError(authErrorMessage(reason))
       throw reason
@@ -86,7 +79,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      isGuestDemo,
       loading,
       error,
       signUpWithEmail: async (name, email, password) => {
@@ -113,20 +105,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!firebaseAuth) throw new Error('Firebase Authentication is not configured.')
         await runAuth(() => sendPasswordResetEmail(firebaseAuth, email))
       },
-      enterGuestDemo: () => {
-        localStorage.setItem('churnrescue_guest', 'true')
-        setIsGuestDemo(true)
-        setError('')
-      },
       logout: async () => {
         if (auth && user) await signOut(auth)
-        localStorage.removeItem('churnrescue_guest')
-        setIsGuestDemo(false)
         setUser(null)
       },
       clearError: () => setError(''),
     }),
-    [user, isGuestDemo, loading, error],
+    [user, loading, error],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

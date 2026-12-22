@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -72,13 +71,8 @@ export function AuthPage({ mode }: AuthPageProps) {
     }
   }
 
-  const guestDemo = () => {
-    auth.enterGuestDemo()
-    navigate('/app')
-  }
-
   return (
-    <main className="grid min-h-screen bg-[#F8FAFC] lg:grid-cols-[0.9fr_1.1fr]">
+    <main className="grid min-h-screen bg-[#F7F7F5] lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="hidden flex-col justify-between bg-[#0F172A] p-12 text-white lg:flex">
         <BrandLogo className="[&>span]:!text-white [&>span>span]:!text-[#10B981]" />
         <div className="max-w-lg">
@@ -103,9 +97,10 @@ export function AuthPage({ mode }: AuthPageProps) {
       </aside>
 
       <section className="flex items-center justify-center px-5 py-10">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+        <div className="w-full max-w-md border border-[#18181B] bg-white p-7 sm:p-9">
           <div className="mb-8 lg:hidden"><BrandLogo /></div>
-          <h2 className="text-2xl font-semibold text-[#0F172A]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#059669]">Workspace Access</p>
+          <h2 className="mt-3 text-2xl font-semibold text-[#09090B]">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h2>
           <p className="mt-2 text-sm text-slate-500">
@@ -167,9 +162,6 @@ export function AuthPage({ mode }: AuthPageProps) {
               {isSignUp ? 'Sign in' : 'Create account'}
             </Link>
           </p>
-          <button onClick={guestDemo} className="mt-6 flex w-full items-center justify-center gap-1 border-t border-slate-200 pt-5 text-sm font-semibold text-[#0F172A]">
-            Just exploring? Continue in Guest Demo Mode <ArrowRight size={15} />
-          </button>
         </div>
       </section>
     </main>

@@ -59,7 +59,7 @@ function Kpi({
         <TrendingUp size={18} />
       </div>
       <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold text-slate-950">{value}</p>
+      <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-slate-950">{value}</p>
       <p className="mt-2 text-xs text-slate-400">{detail}</p>
     </article>
   )
@@ -187,9 +187,7 @@ function App() {
         decision,
         offer_name: selected.offer_name,
         email_body: emailBody,
-        analyst_email:
-          auth.user?.email ??
-          (auth.isGuestDemo ? 'demo-analyst@churnrescue.ai' : ''),
+        analyst_email: auth.user?.email ?? '',
       })
       showToast(
         decision === 'approved'
@@ -202,8 +200,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#09090B]">
+      <header className="sticky top-0 z-20 border-b border-[#18181B] bg-[#F7F7F5]/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4">
           <button onClick={() => navigate('/')} aria-label="Return to landing page">
             <BrandLogo />
@@ -214,19 +212,10 @@ function App() {
               Backend {healthy === null ? 'Checking' : healthy ? 'Healthy' : 'Offline'}
             </span>
             <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
-              {auth.isGuestDemo ? (
-                <>
-                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Guest Demo</span>
-                  <button onClick={() => navigate('/signup')} className="text-xs font-semibold text-emerald-700">Sign Up</button>
-                </>
-              ) : (
-                <>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F172A] text-xs font-semibold text-white">
-                    {auth.user?.displayName?.charAt(0).toUpperCase() ?? auth.user?.email?.charAt(0).toUpperCase() ?? 'U'}
-                  </span>
-                  <span className="max-w-44 truncate text-xs text-slate-600">{auth.user?.email}</span>
-                </>
-              )}
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F172A] text-xs font-semibold text-white">
+                {auth.user?.displayName?.charAt(0).toUpperCase() ?? auth.user?.email?.charAt(0).toUpperCase() ?? 'U'}
+              </span>
+              <span className="max-w-44 truncate text-xs text-slate-600">{auth.user?.email}</span>
               <button onClick={async () => { await auth.logout(); navigate('/signin') }} className="text-xs font-semibold text-slate-700 hover:text-slate-950">Sign Out</button>
             </div>
           </div>
@@ -236,9 +225,9 @@ function App() {
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
-              className={`border-b-2 px-4 py-3 text-sm font-medium ${
+              className={`border-b-2 px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider ${
                 tab === item.id
-                  ? 'border-blue-600 text-blue-700'
+                  ? 'border-[#059669] text-[#059669]'
                   : 'border-transparent text-slate-500'
               }`}
             >

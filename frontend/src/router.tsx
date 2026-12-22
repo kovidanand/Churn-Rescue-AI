@@ -5,7 +5,7 @@ import { AuthPage } from './pages/AuthPage'
 import { LandingPage } from './pages/LandingPage'
 
 function ProtectedDashboard() {
-  const { user, isGuestDemo, loading } = useAuth()
+  const { user, loading } = useAuth()
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
@@ -13,13 +13,13 @@ function ProtectedDashboard() {
       </div>
     )
   }
-  return user || isGuestDemo ? <DashboardShell /> : <Navigate to="/signin" replace />
+  return user ? <DashboardShell /> : <Navigate to="/signin" replace />
 }
 
 function PublicAuth({ mode }: { mode: 'signin' | 'signup' }) {
-  const { user, isGuestDemo, loading } = useAuth()
+  const { user, loading } = useAuth()
   if (loading) return null
-  if (user || isGuestDemo) return <Navigate to="/app" replace />
+  if (user) return <Navigate to="/app" replace />
   return <AuthPage mode={mode} />
 }
 

@@ -152,7 +152,7 @@ export async function approveCampaign(
       })
       return { saved: true, campaign }
     } catch {
-      // Firestore rules may restrict writes; local demo persistence remains available.
+      // Firestore rules may restrict writes; local persistence remains available.
     }
   }
 
@@ -179,7 +179,7 @@ export async function getCampaignHistory(): Promise<CampaignRecord[]> {
         }
       })
     } catch {
-      // Restricted Firestore reads fall back to local demo history.
+      // Restricted Firestore reads fall back to local history.
     }
   }
 
