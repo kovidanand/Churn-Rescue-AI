@@ -61,6 +61,7 @@ export interface CampaignRecord {
   offer_name: string
   email_body: string
   timestamp: string
+  analyst_email?: string
 }
 
 export interface MetricsResponse {

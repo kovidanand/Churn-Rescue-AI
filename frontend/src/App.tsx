@@ -19,6 +19,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { useNavigate } from 'react-router-dom'
 import {
   api,
   type CampaignRecord,
@@ -26,7 +27,7 @@ import {
   type RoiResponse,
 } from './services/api'
 import { BrandLogo } from './components/BrandLogo'
-import { LandingPage } from './components/LandingPage'
+import { useAuth } from './context/AuthContext'
 
 type Tab = 'roi' | 'queue' | 'evaluation'
 
@@ -65,7 +66,8 @@ function Kpi({
 }
 
 function App() {
-  const [view, setView] = useState<'landing' | 'dashboard'>('landing')
+  const navigate = useNavigate()
+  const auth = useAuth()
   const [tab, setTab] = useState<Tab>('roi')
   const [budget, setBudget] = useState(2000)
   const [threshold, setThreshold] = useState(0.5)
@@ -185,6 +187,9 @@ function App() {
         decision,
         offer_name: selected.offer_name,
         email_body: emailBody,
+        analyst_email:
+          auth.user?.email ??
+          (auth.isGuestDemo ? 'demo-analyst@churnrescue.ai' : ''),
       })
       showToast(
         decision === 'approved'
@@ -194,41 +199,29 @@ function App() {
     } catch (reason) {
       setError((reason as Error).message)
     }
-
-    if (view === 'landing') {
-      return (
-        <LandingPage
-          onLaunch={() => setView('dashboard')}
-          onMetrics={() => {
-            setView('dashboard')
-            setTab('evaluation')
-          }}
-        />
-      )
-    }
   }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4">
-          <button onClick={() => setView('landing')} aria-label="Return to landing page">
+          <button onClick={() => navigate('/')} aria-label="Return to landing page">
             <BrandLogo />
           </button>
-          <span
-            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${
-              healthy
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-red-50 text-red-700'
-            }`}
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                healthy ? 'bg-emerald-500' : 'bg-red-500'
-              }`}
-            />
-            Backend {healthy === null ? 'Checking' : healthy ? 'Healthy' : 'Offline'}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${healthy ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+              <span className={`h-2 w-2 rounded-full ${healthy ? 'bg-emerald-500' : 'bg-red-500'}`} />
+              Backend {healthy === null ? 'Checking' : healthy ? 'Healthy' : 'Offline'}
+            </span>
+            <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 sm:flex">
+              {auth.isGuestDemo ? (
+                <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">Guest Demo</span>
+              ) : (
+                <span className="max-w-44 truncate text-xs text-slate-600">{auth.user?.email}</span>
+              )}
+              <button onClick={async () => { await auth.logout(); navigate('/signin') }} className="text-xs font-semibold text-slate-700 hover:text-slate-950">Sign Out</button>
+            </div>
+          </div>
         </div>
         <nav className="mx-auto flex max-w-[1500px] gap-1 px-6">
           {tabs.map((item) => (

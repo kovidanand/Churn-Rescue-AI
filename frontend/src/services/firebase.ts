@@ -1,4 +1,6 @@
 import { getApps, initializeApp } from 'firebase/app'
+import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics'
+import { getAuth, GoogleAuthProvider } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
@@ -24,3 +26,12 @@ const app = configured
   : null
 
 export const firebaseDb = app ? getFirestore(app) : null
+export const auth = app ? getAuth(app) : null
+export const googleProvider = new GoogleAuthProvider()
+
+export const firebaseAnalytics: Promise<Analytics | null> =
+  app && firebaseConfig.measurementId
+    ? isSupported()
+        .then((supported) => (supported ? getAnalytics(app) : null))
+        .catch(() => null)
+    : Promise.resolve(null)
