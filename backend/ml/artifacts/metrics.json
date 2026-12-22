@@ -1,0 +1,147 @@
+{
+  "dataset": {
+    "source": "data\\WA_Fn-UseC_-Telco-Customer-Churn.csv",
+    "cleaned_rows": 7032,
+    "train_rows": 5625,
+    "test_rows": 1407,
+    "positive_rate": 0.265785
+  },
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified": true
+  },
+  "models": {
+    "majority_baseline": {
+      "accuracy": 0.7341862117981521,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_score": 0.0,
+      "roc_auc": 0.5
+    },
+    "logistic_regression": {
+      "accuracy": 0.7256574271499645,
+      "precision": 0.4901315789473684,
+      "recall": 0.7967914438502673,
+      "f1_score": 0.6069246435845214,
+      "roc_auc": 0.8351344145860403
+    },
+    "random_forest": {
+      "accuracy": 0.7604832977967306,
+      "precision": 0.5413870246085011,
+      "recall": 0.6470588235294118,
+      "f1_score": 0.5895249695493301,
+      "roc_auc": 0.8153617779066216
+    }
+  },
+  "best_model": "logistic_regression",
+  "threshold_vs_profit": [
+    {
+      "threshold": 0.3,
+      "predicted_positive": 839,
+      "true_positive": 348,
+      "false_positive": 491,
+      "profit": 132050.0
+    },
+    {
+      "threshold": 0.35,
+      "predicted_positive": 787,
+      "true_positive": 337,
+      "false_positive": 450,
+      "profit": 129150.0
+    },
+    {
+      "threshold": 0.4,
+      "predicted_positive": 721,
+      "true_positive": 326,
+      "false_positive": 395,
+      "profit": 126950.0
+    },
+    {
+      "threshold": 0.45,
+      "predicted_positive": 662,
+      "true_positive": 311,
+      "false_positive": 351,
+      "profit": 122400.0
+    },
+    {
+      "threshold": 0.5,
+      "predicted_positive": 608,
+      "true_positive": 298,
+      "false_positive": 310,
+      "profit": 118600.0
+    },
+    {
+      "threshold": 0.55,
+      "predicted_positive": 553,
+      "true_positive": 285,
+      "false_positive": 268,
+      "profit": 114850.0
+    },
+    {
+      "threshold": 0.6,
+      "predicted_positive": 495,
+      "true_positive": 268,
+      "false_positive": 227,
+      "profit": 109250.0
+    },
+    {
+      "threshold": 0.65,
+      "predicted_positive": 441,
+      "true_positive": 254,
+      "false_positive": 187,
+      "profit": 104950.0
+    },
+    {
+      "threshold": 0.7,
+      "predicted_positive": 378,
+      "true_positive": 231,
+      "false_positive": 147,
+      "profit": 96600.0
+    }
+  ],
+  "top_feature_importances": [
+    {
+      "feature": "tenure",
+      "importance": 1.25037395
+    },
+    {
+      "feature": "Contract_Two year",
+      "importance": 0.77770104
+    },
+    {
+      "feature": "Contract_Month-to-month",
+      "importance": 0.69606646
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "importance": 0.66090591
+    },
+    {
+      "feature": "MonthlyCharges",
+      "importance": 0.62113722
+    },
+    {
+      "feature": "TotalCharges",
+      "importance": 0.60743284
+    },
+    {
+      "feature": "InternetService_DSL",
+      "importance": 0.58883397
+    },
+    {
+      "feature": "StreamingTV_No internet service",
+      "importance": 0.25690175
+    }
+  ],
+  "scored_customers": {
+    "top_risk": 250,
+    "representative": 50,
+    "exported": 300
+  },
+  "profit_assumptions": {
+    "profit_per_true_positive": 500.0,
+    "intervention_cost_per_contact": 50.0,
+    "formula": "TP * profit_per_true_positive - (TP + FP) * intervention_cost"
+  }
+}

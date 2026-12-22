@@ -1,0 +1,405 @@
+import {
+  CheckCircle2,
+  CircleAlert,
+  Mail,
+  Search,
+  ShieldCheck,
+  TrendingUp,
+  XCircle,
+} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import {
+  api,
+  type CampaignRecord,
+  type MetricsResponse,
+  type RoiResponse,
+} from './services/api'
+
+type Tab = 'roi' | 'queue' | 'evaluation'
+
+const tabs: Array<{ id: Tab; label: string }> = [
+  { id: 'roi', label: 'ROI Command Center' },
+  { id: 'queue', label: 'Retention Queue' },
+  { id: 'evaluation', label: 'Model Evaluation' },
+]
+
+const money = (value: number) =>
+  new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(value)
+
+function Kpi({
+  label,
+  value,
+  detail,
+}: {
+  label: string
+  value: string
+  detail: string
+}) {
+  return (
+    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 inline-flex rounded-lg bg-blue-50 p-2 text-blue-700">
+        <TrendingUp size={18} />
+      </div>
+      <p className="text-sm font-medium text-slate-500">{label}</p>
+      <p className="mt-1 text-2xl font-semibold text-slate-950">{value}</p>
+      <p className="mt-2 text-xs text-slate-400">{detail}</p>
+    </article>
+  )
+}
+
+function App() {
+  const [tab, setTab] = useState<Tab>('roi')
+  const [budget, setBudget] = useState(2000)
+  const [threshold, setThreshold] = useState(0.5)
+  const [roi, setRoi] = useState<RoiResponse | null>(null)
+  const [metrics, setMetrics] = useState<MetricsResponse | null>(null)
+  const [history, setHistory] = useState<CampaignRecord[]>([])
+  const [healthy, setHealthy] = useState<boolean | null>(null)
+  const [selectedId, setSelectedId] = useState('')
+  const [search, setSearch] = useState('')
+  const [offerFilter, setOfferFilter] = useState('All')
+  const [emailBody, setEmailBody] = useState('')
+  const [guardrails, setGuardrails] = useState<{
+    passed: boolean
+    checks: Array<{ rule: string; passed: boolean; detail: string }>
+  } | null>(null)
+  const [toast, setToast] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api.health()
+      .then(() => setHealthy(true))
+      .catch(() => setHealthy(false))
+  }, [])
+
+  useEffect(() => {
+    api.roiSimulation(budget, threshold)
+      .then((data) => {
+        setRoi(data)
+        setSelectedId((current) => current || data.customers[0]?.customerID || '')
+      })
+      .catch((reason: Error) => setError(reason.message))
+  }, [budget, threshold])
+
+  useEffect(() => {
+    if (tab !== 'evaluation') return
+    Promise.all([api.metrics(), api.campaignHistory()])
+      .then(([metricsData, historyData]) => {
+        setMetrics(metricsData)
+        setHistory(historyData)
+      })
+      .catch((reason: Error) => setError(reason.message))
+  }, [tab])
+
+  const selected = roi?.customers.find(
+    (customer) => customer.customerID === selectedId,
+  )
+
+  const filteredCustomers = useMemo(() => {
+    const query = search.toLowerCase()
+    return (roi?.customers ?? []).filter((customer) => {
+      const matchesSearch =
+        customer.customerID.toLowerCase().includes(query) ||
+        customer.top_risk_reasons.some((reason) =>
+          reason.toLowerCase().includes(query),
+        )
+      return (
+        matchesSearch &&
+        (offerFilter === 'All' || customer.offer_name === offerFilter)
+      )
+    })
+  }, [roi, search, offerFilter])
+
+  const segmentChartData = useMemo(() => {
+    const rows: Array<{ name: string; saved: number; cost: number }> = []
+    for (const customer of roi?.customers ?? []) {
+      const name =
+        customer.offer_name === 'Loyalty Discount 15% (3 mo)'
+          ? 'Loyalty Discount 15%'
+          : customer.offer_name
+      const row = rows.find((item) => item.name === name)
+      if (row) {
+        row.saved += customer.expected_6m_saved_revenue
+        row.cost += customer.offer_cost
+      } else {
+        rows.push({
+          name,
+          saved: customer.expected_6m_saved_revenue,
+          cost: customer.offer_cost,
+        })
+      }
+    }
+    return rows
+  }, [roi])
+
+  const showToast = (message: string) => {
+    setToast(message)
+    window.setTimeout(() => setToast(''), 2500)
+  }
+
+  const draftEmail = async () => {
+    if (!selected) return
+    setError('')
+    try {
+      const response = await api.draftOutreach(
+        selected.customerID,
+        budget,
+        threshold,
+      )
+      setEmailBody(response.email_body)
+      setGuardrails(response.guardrails)
+    } catch (reason) {
+      setError((reason as Error).message)
+    }
+  }
+
+  const recordCampaign = async (decision: 'approved' | 'dismissed') => {
+    if (!selected) return
+    try {
+      await api.approveCampaign({
+        customer_id: selected.customerID,
+        decision,
+        offer_name: selected.offer_name,
+        email_body: emailBody,
+      })
+      showToast(
+        decision === 'approved'
+          ? 'Campaign approved and logged'
+          : 'Campaign dismissed',
+      )
+    } catch (reason) {
+      setError((reason as Error).message)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-xl bg-blue-600 p-2 text-white">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <h1 className="text-lg font-semibold">ChurnRescue AI</h1>
+              <p className="text-xs text-slate-500">
+                Profit-Aware Retention Engine
+              </p>
+            </div>
+          </div>
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${
+              healthy
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'bg-red-50 text-red-700'
+            }`}
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                healthy ? 'bg-emerald-500' : 'bg-red-500'
+              }`}
+            />
+            Backend {healthy === null ? 'Checking' : healthy ? 'Healthy' : 'Offline'}
+          </span>
+        </div>
+        <nav className="mx-auto flex max-w-[1500px] gap-1 px-6">
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => setTab(item.id)}
+              className={`border-b-2 px-4 py-3 text-sm font-medium ${
+                tab === item.id
+                  ? 'border-blue-600 text-blue-700'
+                  : 'border-transparent text-slate-500'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+      </header>
+
+      <main className="mx-auto max-w-[1500px] px-6 py-8">
+        {error && (
+          <div className="mb-5 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <CircleAlert size={16} /> {error}
+          </div>
+        )}
+
+        {tab === 'roi' && (
+          <section>
+            <h2 className="text-2xl font-semibold">Executive ROI Command Center</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Allocate retention spend where expected profit is highest.
+            </p>
+            <div className="my-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              <Kpi label="At-Risk Revenue ($/mo)" value={money(roi?.summary.at_risk_mrr ?? 0)} detail="Monthly recurring revenue at risk" />
+              <Kpi label="Recommended Spend" value={money(roi?.summary.recommended_spend ?? 0)} detail="Budget allocated to selected offers" />
+              <Kpi label="Projected Net Savings" value={money(roi?.summary.projected_net_savings ?? 0)} detail="Expected 6-month net value" />
+              <Kpi label="Retention ROI" value={`${roi?.summary.roi_multiplier.toFixed(2) ?? '0.00'}x`} detail={`${roi?.summary.customers_targeted ?? 0} customers targeted`} />
+            </div>
+            <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+              <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="font-semibold">Simulation Controls</h3>
+                <label className="mt-6 block text-sm font-medium text-slate-700">
+                  Monthly Retention Budget
+                  <span className="float-right text-blue-700">{money(budget)}</span>
+                </label>
+                <input type="range" min="500" max="10000" step="250" value={budget} onChange={(event) => setBudget(Number(event.target.value))} className="mt-4 w-full accent-blue-600" />
+                <label className="mt-8 block text-sm font-medium text-slate-700">
+                  Churn Risk Threshold
+                  <span className="float-right text-blue-700">{threshold.toFixed(2)}</span>
+                </label>
+                <input type="range" min="0.3" max="0.7" step="0.05" value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} className="mt-4 w-full accent-blue-600" />
+              </aside>
+              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 className="font-semibold">Expected Saved Revenue vs. Offer Cost</h3>
+                <div className="mt-5 h-[360px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={segmentChartData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="name" tick={{ fontSize: 11 }} interval={0} />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Bar dataKey="saved" name="Expected Saved Revenue" fill="#2563eb" />
+                      <Bar dataKey="cost" name="Offer Cost" fill="#94a3b8" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </article>
+            </div>
+          </section>
+        )}
+
+        {tab === 'queue' && (
+          <section>
+            <h2 className="text-2xl font-semibold">Customer Retention Queue</h2>
+            <p className="mt-1 text-sm text-slate-500">Prioritize and personalize customer outreach.</p>
+            <div className="mt-6 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+              <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                <div className="flex gap-3 border-b border-slate-200 p-4">
+                  <div className="relative flex-1">
+                    <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
+                    <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search customer or risk reason" className="w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm" />
+                  </div>
+                  <select value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} className="rounded-lg border border-slate-200 px-3 text-sm">
+                    <option>All</option>
+                    <option>Concierge Support</option>
+                    <option>Loyalty Discount 15% (3 mo)</option>
+                    <option>Onboarding Guide</option>
+                    <option>No Offer / Protect Margin</option>
+                  </select>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                      <tr><th className="px-4 py-3">Customer</th><th>Risk</th><th>Bill</th><th>Top Reason</th><th>Offer</th></tr>
+                    </thead>
+                    <tbody>
+                      {filteredCustomers.map((customer) => (
+                        <tr key={customer.customerID} onClick={() => { setSelectedId(customer.customerID); setEmailBody(''); setGuardrails(null) }} className={`cursor-pointer border-t border-slate-100 hover:bg-blue-50 ${selectedId === customer.customerID ? 'bg-blue-50' : ''}`}>
+                          <td className="px-4 py-3 font-medium">{customer.customerID}</td>
+                          <td><span className={`rounded-full px-2 py-1 text-xs font-semibold ${customer.churn_probability >= 0.7 ? 'bg-red-100 text-red-700' : customer.churn_probability >= 0.35 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>{Math.round(customer.churn_probability * 100)}%</span></td>
+                          <td>{money(customer.MonthlyCharges)}</td>
+                          <td className="max-w-44 truncate">{customer.top_risk_reasons[0]}</td>
+                          <td className="max-w-44 truncate">{customer.offer_name}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                {selected ? (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <div><p className="text-xs uppercase text-slate-400">Selected customer</p><h3 className="text-xl font-semibold">{selected.customerID}</h3></div>
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs">{selected.offer_name}</span>
+                    </div>
+                    <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                      <Stat label="Tenure" value={`${selected.tenure} mo`} />
+                      <Stat label="Contract" value={selected.Contract} />
+                      <Stat label="Tech Support" value={selected.TechSupport} />
+                      <Stat label="Offer Cost" value={money(selected.offer_cost)} />
+                      <Stat label="6-mo Saved Revenue" value={money(selected.expected_6m_saved_revenue)} />
+                      <Stat label="Net Expected Profit" value={money(selected.net_expected_profit)} />
+                    </dl>
+                    <button onClick={draftEmail} className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"><Mail size={17} />Draft AI Retention Email</button>
+                    <textarea value={emailBody} onChange={(event) => setEmailBody(event.target.value)} placeholder="Drafted email will appear here..." className="mt-4 h-48 w-full rounded-lg border border-slate-200 p-3 text-sm" />
+                    {guardrails && (
+                      <div className="mt-4 rounded-lg border border-slate-200 p-3">
+                        <p className="mb-2 text-sm font-semibold">Policy Guardrail Check</p>
+                        {guardrails.checks.map((check) => (
+                          <div key={check.rule} className="flex items-start gap-2 py-1 text-xs">
+                            {check.passed ? <CheckCircle2 size={15} className="text-emerald-600" /> : <XCircle size={15} className="text-red-600" />}
+                            <span><b>{check.rule}</b>: {check.detail}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mt-5 flex gap-3">
+                      <button onClick={() => recordCampaign('approved')} disabled={!emailBody} className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2.5 text-sm font-medium text-white disabled:opacity-40"><CheckCircle2 size={17} />Approve & Log</button>
+                      <button onClick={() => recordCampaign('dismissed')} className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2.5 text-sm"><XCircle size={17} />Dismiss</button>
+                    </div>
+                  </>
+                ) : <p className="text-sm text-slate-500">Select a customer to begin.</p>}
+              </article>
+            </div>
+          </section>
+        )}
+
+        {tab === 'evaluation' && (
+          <section>
+            <h2 className="text-2xl font-semibold">Model & Business Evaluation</h2>
+            <p className="mt-1 text-sm text-slate-500">Model performance, feature drivers, and profit thresholds.</p>
+            <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr></thead>
+                <tbody>
+                  {metrics && Object.entries(metrics.models).map(([name, values]) => {
+                    const label = name === 'majority_baseline' ? 'Baseline' : name === 'logistic_regression' ? 'Logistic Regression' : 'Random Forest'
+                    const winner = metrics.best_model === name
+                    return <tr key={name} className={`border-t ${winner ? 'bg-emerald-50' : ''}`}><td className="px-5 py-3 font-medium">{label}{winner && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-700">Winner</span>}</td><td>{values.accuracy.toFixed(3)}</td><td>{values.precision.toFixed(3)}</td><td>{values.recall.toFixed(3)}</td><td>{values.f1_score.toFixed(3)}</td><td>{values.roc_auc.toFixed(3)}</td></tr>
+                  })}
+                </tbody>
+              </table>
+            </article>
+            <div className="mt-6 grid gap-6 xl:grid-cols-2">
+              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h3 className="font-semibold">Top 8 Feature Importances</h3><div className="mt-5 h-[330px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={metrics?.top_feature_importances ?? []} layout="vertical" margin={{ left: 90 }}><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" /><YAxis type="category" dataKey="feature" width={130} tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="importance" fill="#2563eb" /></BarChart></ResponsiveContainer></div></article>
+              <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h3 className="font-semibold">Threshold vs. Profit</h3><div className="mt-5 h-[330px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={metrics?.threshold_vs_profit ?? []}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="threshold" /><YAxis /><Tooltip /><Line type="monotone" dataKey="profit" stroke="#059669" strokeWidth={3} /></LineChart></ResponsiveContainer></div></article>
+            </div>
+            <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <h3 className="border-b border-slate-200 px-5 py-4 font-semibold">Approved Campaign History</h3>
+              <table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Customer</th><th>Decision</th><th>Offer</th><th>Timestamp</th></tr></thead><tbody>{history.map((record, index) => <tr key={`${record.customer_id}-${index}`} className="border-t"><td className="px-5 py-3 font-medium">{record.customer_id}</td><td>{record.decision}</td><td>{record.offer_name}</td><td>{new Date(record.timestamp).toLocaleString()}</td></tr>)}</tbody></table>
+            </article>
+          </section>
+        )}
+      </main>
+      {toast && <div className="fixed bottom-6 right-6 rounded-lg bg-slate-950 px-4 py-3 text-sm text-white shadow-xl">{toast}</div>}
+    </div>
+  )
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return <div className="rounded-lg bg-slate-50 p-3"><dt className="text-slate-500">{label}</dt><dd className="font-semibold">{value}</dd></div>
+}
+
+export default App

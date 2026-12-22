@@ -1,0 +1,4471 @@
+[
+  {
+    "customerID": "5150-ITWWB",
+    "tenure": 3,
+    "MonthlyCharges": 94.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.934467,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "5178-LMXOP",
+    "tenure": 1,
+    "MonthlyCharges": 95.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.933984,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "6861-XWTWQ",
+    "tenure": 7,
+    "MonthlyCharges": 99.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.924494,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "1069-XAIEM",
+    "tenure": 1,
+    "MonthlyCharges": 85.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.922343,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6023-YEBUP",
+    "tenure": 3,
+    "MonthlyCharges": 100.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.91826,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "9057-SIHCH",
+    "tenure": 3,
+    "MonthlyCharges": 96.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.918046,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2865-TCHJW",
+    "tenure": 4,
+    "MonthlyCharges": 89.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.917972,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4750-ZRXIU",
+    "tenure": 4,
+    "MonthlyCharges": 84.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.917168,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8245-UMPYT",
+    "tenure": 16,
+    "MonthlyCharges": 96.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.90951,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7668-XCFYV",
+    "tenure": 17,
+    "MonthlyCharges": 92.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.909267,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6521-YYTYI",
+    "tenure": 1,
+    "MonthlyCharges": 93.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.9084,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4115-NZRKS",
+    "tenure": 7,
+    "MonthlyCharges": 89.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.907833,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6969-MVBAI",
+    "tenure": 9,
+    "MonthlyCharges": 90.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.906142,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3722-WPXTK",
+    "tenure": 1,
+    "MonthlyCharges": 88.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.905696,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0187-QSXOE",
+    "tenure": 7,
+    "MonthlyCharges": 89.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.904337,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3319-DWOEP",
+    "tenure": 6,
+    "MonthlyCharges": 95.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.904145,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "4078-SAYYN",
+    "tenure": 11,
+    "MonthlyCharges": 100.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.903878,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "0970-ETWGE",
+    "tenure": 1,
+    "MonthlyCharges": 89.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.903588,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9221-OTIVJ",
+    "tenure": 14,
+    "MonthlyCharges": 104.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.902811,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "1143-NMNQJ",
+    "tenure": 2,
+    "MonthlyCharges": 85.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.902669,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4713-LZDRV",
+    "tenure": 2,
+    "MonthlyCharges": 79.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.900778,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2034-GDRCN",
+    "tenure": 2,
+    "MonthlyCharges": 90.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.900461,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8593-WHYHV",
+    "tenure": 3,
+    "MonthlyCharges": 85.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.900051,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9611-CTWIH",
+    "tenure": 3,
+    "MonthlyCharges": 89.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.899375,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7398-SKNQZ",
+    "tenure": 3,
+    "MonthlyCharges": 94.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.895897,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "8258-GSTJK",
+    "tenure": 3,
+    "MonthlyCharges": 77.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.895675,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3727-RJMEO",
+    "tenure": 6,
+    "MonthlyCharges": 82.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.893021,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4587-VVTOX",
+    "tenure": 6,
+    "MonthlyCharges": 105.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.892631,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2123-AGEEN",
+    "tenure": 7,
+    "MonthlyCharges": 84.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.888259,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5956-YHHRX",
+    "tenure": 21,
+    "MonthlyCharges": 104.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.887761,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "6979-ZNSFF",
+    "tenure": 8,
+    "MonthlyCharges": 87.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.887603,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4415-IJZTP",
+    "tenure": 1,
+    "MonthlyCharges": 74.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.887598,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5698-BQJOH",
+    "tenure": 9,
+    "MonthlyCharges": 94.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.886284,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9402-ORRAH",
+    "tenure": 15,
+    "MonthlyCharges": 91.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.886134,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4060-LDNLU",
+    "tenure": 7,
+    "MonthlyCharges": 96.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.885737,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7130-VTEWQ",
+    "tenure": 8,
+    "MonthlyCharges": 75.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.884073,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1200-TUZHR",
+    "tenure": 8,
+    "MonthlyCharges": 85.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.88335,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6328-ZPBGN",
+    "tenure": 11,
+    "MonthlyCharges": 95.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.883101,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7209-JCUDS",
+    "tenure": 10,
+    "MonthlyCharges": 94.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.882823,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2077-MPJQO",
+    "tenure": 7,
+    "MonthlyCharges": 75.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.882645,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3097-NQYSN",
+    "tenure": 2,
+    "MonthlyCharges": 86.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.882405,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2609-IAICY",
+    "tenure": 1,
+    "MonthlyCharges": 77.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.8821,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8375-DKEBR",
+    "tenure": 1,
+    "MonthlyCharges": 69.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.882081,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2985-FMWYF",
+    "tenure": 23,
+    "MonthlyCharges": 93.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.881653,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2027-FECZV",
+    "tenure": 12,
+    "MonthlyCharges": 106.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.880877,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "5539-TMZLF",
+    "tenure": 1,
+    "MonthlyCharges": 69.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.880495,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2495-INZWQ",
+    "tenure": 4,
+    "MonthlyCharges": 44.55,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.880332,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "4234-XTNEA",
+    "tenure": 2,
+    "MonthlyCharges": 79.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.879756,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4112-LUEIZ",
+    "tenure": 10,
+    "MonthlyCharges": 89.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.879395,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1320-HTRDR",
+    "tenure": 3,
+    "MonthlyCharges": 75.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.87899,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7273-TEFQD",
+    "tenure": 3,
+    "MonthlyCharges": 41.15,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.877992,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "0655-RBDUG",
+    "tenure": 7,
+    "MonthlyCharges": 98.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.87728,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "4342-HENTK",
+    "tenure": 2,
+    "MonthlyCharges": 70.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.876435,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7249-WBIYX",
+    "tenure": 10,
+    "MonthlyCharges": 85.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.876081,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8083-YTZES",
+    "tenure": 4,
+    "MonthlyCharges": 74.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.876046,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9878-TNQGW",
+    "tenure": 2,
+    "MonthlyCharges": 80.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.875873,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4749-OJKQU",
+    "tenure": 4,
+    "MonthlyCharges": 75.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.87552,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3519-ZKXGG",
+    "tenure": 3,
+    "MonthlyCharges": 75.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.874891,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5288-AHOUP",
+    "tenure": 11,
+    "MonthlyCharges": 78.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.874267,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8443-ZRDBZ",
+    "tenure": 4,
+    "MonthlyCharges": 76.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.873772,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2055-PDADH",
+    "tenure": 3,
+    "MonthlyCharges": 70.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.873243,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0365-BZUWY",
+    "tenure": 17,
+    "MonthlyCharges": 102.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.872326,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "6892-XPFPU",
+    "tenure": 24,
+    "MonthlyCharges": 104.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.872156,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "5357-TZHPP",
+    "tenure": 9,
+    "MonthlyCharges": 84.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.870186,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4229-CZMLL",
+    "tenure": 6,
+    "MonthlyCharges": 74.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.869533,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7029-RPUAV",
+    "tenure": 17,
+    "MonthlyCharges": 100.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.868493,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "4735-ASGMA",
+    "tenure": 26,
+    "MonthlyCharges": 98.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.86808,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "8622-ZLFKO",
+    "tenure": 6,
+    "MonthlyCharges": 90.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.867915,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6857-VWJDT",
+    "tenure": 1,
+    "MonthlyCharges": 95.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.867551,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "1768-ZAIFU",
+    "tenure": 1,
+    "MonthlyCharges": 25.2,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.867166,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "2959-MJHIC",
+    "tenure": 4,
+    "MonthlyCharges": 80.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.867046,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0841-NULXI",
+    "tenure": 1,
+    "MonthlyCharges": 35.55,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.865878,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "5419-CONWX",
+    "tenure": 4,
+    "MonthlyCharges": 99.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.864579,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "3006-XIMLN",
+    "tenure": 2,
+    "MonthlyCharges": 94.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.864522,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3318-OSATS",
+    "tenure": 35,
+    "MonthlyCharges": 95.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.864407,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "4706-AXVKM",
+    "tenure": 11,
+    "MonthlyCharges": 84.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.864257,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7044-YAACC",
+    "tenure": 4,
+    "MonthlyCharges": 70.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.864224,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7181-BQYBV",
+    "tenure": 1,
+    "MonthlyCharges": 102.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.863838,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "9685-WKZGT",
+    "tenure": 14,
+    "MonthlyCharges": 74.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.863561,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5052-PNLOS",
+    "tenure": 3,
+    "MonthlyCharges": 105.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.861574,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "3677-IYRBF",
+    "tenure": 2,
+    "MonthlyCharges": 30.4,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.86137,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "3030-YDNRM",
+    "tenure": 8,
+    "MonthlyCharges": 74.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.86097,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3716-BDVDB",
+    "tenure": 1,
+    "MonthlyCharges": 69.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.858722,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2485-ITVKB",
+    "tenure": 2,
+    "MonthlyCharges": 35.1,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.858626,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "1820-TQVEV",
+    "tenure": 1,
+    "MonthlyCharges": 69.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.857607,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8107-KNCIM",
+    "tenure": 14,
+    "MonthlyCharges": 75.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.857596,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3750-CKVKH",
+    "tenure": 2,
+    "MonthlyCharges": 67.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.857455,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1640-PLFMP",
+    "tenure": 1,
+    "MonthlyCharges": 70.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.857345,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3244-DCJWY",
+    "tenure": 1,
+    "MonthlyCharges": 70.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.857345,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4631-OACRM",
+    "tenure": 15,
+    "MonthlyCharges": 79.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.857185,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5542-TBBWB",
+    "tenure": 1,
+    "MonthlyCharges": 69.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.856734,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9804-ICWBG",
+    "tenure": 1,
+    "MonthlyCharges": 69.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.856734,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7180-PISOG",
+    "tenure": 1,
+    "MonthlyCharges": 74.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.856591,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5376-DEQCP",
+    "tenure": 1,
+    "MonthlyCharges": 70.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.856471,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4445-ZJNMU",
+    "tenure": 9,
+    "MonthlyCharges": 99.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.856156,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2761-OCIAX",
+    "tenure": 2,
+    "MonthlyCharges": 74.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.855936,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9279-CJEOJ",
+    "tenure": 21,
+    "MonthlyCharges": 95.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.855911,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7465-ZZRVX",
+    "tenure": 1,
+    "MonthlyCharges": 70.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.855606,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5928-QLDHB",
+    "tenure": 9,
+    "MonthlyCharges": 76.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.854897,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2897-DOVND",
+    "tenure": 2,
+    "MonthlyCharges": 69.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.853213,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6372-RFVNS",
+    "tenure": 1,
+    "MonthlyCharges": 78.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.852915,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7409-KIUTL",
+    "tenure": 1,
+    "MonthlyCharges": 71.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.852844,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0679-IDSTG",
+    "tenure": 1,
+    "MonthlyCharges": 69.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.852249,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6712-OAWRH",
+    "tenure": 26,
+    "MonthlyCharges": 91.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.852022,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7198-GLXTC",
+    "tenure": 2,
+    "MonthlyCharges": 79.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.851719,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5159-YFPKQ",
+    "tenure": 2,
+    "MonthlyCharges": 75.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.851532,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3721-CNEYS",
+    "tenure": 2,
+    "MonthlyCharges": 70.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.851459,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6000-APYLU",
+    "tenure": 9,
+    "MonthlyCharges": 80.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.851324,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2984-AFWNC",
+    "tenure": 3,
+    "MonthlyCharges": 95.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.850765,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2867-UIMSS",
+    "tenure": 1,
+    "MonthlyCharges": 80.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.850255,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2952-QAYZF",
+    "tenure": 5,
+    "MonthlyCharges": 85.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.84915,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2737-YNGYW",
+    "tenure": 2,
+    "MonthlyCharges": 80.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.848693,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5167-ZFFMM",
+    "tenure": 1,
+    "MonthlyCharges": 90.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.84717,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6376-GAHQE",
+    "tenure": 4,
+    "MonthlyCharges": 77.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.847031,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9208-OLGAQ",
+    "tenure": 18,
+    "MonthlyCharges": 84.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.846599,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3707-GNWHM",
+    "tenure": 1,
+    "MonthlyCharges": 74.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.846453,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0685-MLYYM",
+    "tenure": 2,
+    "MonthlyCharges": 70.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.846449,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0004-TLHLJ",
+    "tenure": 4,
+    "MonthlyCharges": 73.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.846045,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2845-HSJCY",
+    "tenure": 14,
+    "MonthlyCharges": 87.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.845795,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4633-MKHYU",
+    "tenure": 9,
+    "MonthlyCharges": 88.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.845562,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4283-FUTGF",
+    "tenure": 19,
+    "MonthlyCharges": 79.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.845536,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4854-CIDCF",
+    "tenure": 3,
+    "MonthlyCharges": 73.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.845241,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7005-CCBKV",
+    "tenure": 6,
+    "MonthlyCharges": 84.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.844765,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0928-JMXNP",
+    "tenure": 4,
+    "MonthlyCharges": 29.9,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.844647,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "3191-CSNMG",
+    "tenure": 3,
+    "MonthlyCharges": 80.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.84371,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8699-ASUFO",
+    "tenure": 7,
+    "MonthlyCharges": 74.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.843514,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0168-XZKBB",
+    "tenure": 19,
+    "MonthlyCharges": 86.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.843427,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9121-PHQSR",
+    "tenure": 16,
+    "MonthlyCharges": 85.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.84326,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1112-CUNAO",
+    "tenure": 15,
+    "MonthlyCharges": 89.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.842767,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6198-ZFIOJ",
+    "tenure": 5,
+    "MonthlyCharges": 75.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.842127,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6856-RAURS",
+    "tenure": 2,
+    "MonthlyCharges": 74.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.841748,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0235-KGSLC",
+    "tenure": 1,
+    "MonthlyCharges": 85.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.841567,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4813-HQMGZ",
+    "tenure": 8,
+    "MonthlyCharges": 90.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.840086,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "8397-MVTAZ",
+    "tenure": 34,
+    "MonthlyCharges": 100.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.840044,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "6047-YHPVI",
+    "tenure": 5,
+    "MonthlyCharges": 69.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.839523,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0018-NYROU",
+    "tenure": 5,
+    "MonthlyCharges": 68.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.839044,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3223-DWFIO",
+    "tenure": 4,
+    "MonthlyCharges": 69.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.838945,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3453-RTHJQ",
+    "tenure": 6,
+    "MonthlyCharges": 69.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.838571,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1731-TVIUK",
+    "tenure": 4,
+    "MonthlyCharges": 93.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.838417,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "1666-JXLKU",
+    "tenure": 37,
+    "MonthlyCharges": 100.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.838408,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2057-ZBLPD",
+    "tenure": 21,
+    "MonthlyCharges": 86.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.837506,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8739-WWKDU",
+    "tenure": 25,
+    "MonthlyCharges": 89.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.837328,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1024-GUALD",
+    "tenure": 1,
+    "MonthlyCharges": 24.8,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.837298,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "3908-BLSYF",
+    "tenure": 6,
+    "MonthlyCharges": 83.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.836128,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3317-VLGQT",
+    "tenure": 14,
+    "MonthlyCharges": 78.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.835754,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4873-ILOLJ",
+    "tenure": 24,
+    "MonthlyCharges": 90.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.835211,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5228-EXCET",
+    "tenure": 13,
+    "MonthlyCharges": 80.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.834671,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7861-UVUFT",
+    "tenure": 15,
+    "MonthlyCharges": 84.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.832996,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8325-QRPZR",
+    "tenure": 7,
+    "MonthlyCharges": 75.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.832376,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0390-DCFDQ",
+    "tenure": 1,
+    "MonthlyCharges": 70.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.83233,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8111-RKSPX",
+    "tenure": 4,
+    "MonthlyCharges": 72.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.832059,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4817-VYYWS",
+    "tenure": 30,
+    "MonthlyCharges": 100.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.831612,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "6435-SRWBJ",
+    "tenure": 5,
+    "MonthlyCharges": 82.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.831595,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "5196-SGOAK",
+    "tenure": 1,
+    "MonthlyCharges": 75.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.831288,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3841-CONLJ",
+    "tenure": 1,
+    "MonthlyCharges": 35.0,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.831259,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "5186-SAMNZ",
+    "tenure": 1,
+    "MonthlyCharges": 69.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.830884,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2860-RANUS",
+    "tenure": 20,
+    "MonthlyCharges": 85.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.830755,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9507-EXLTT",
+    "tenure": 1,
+    "MonthlyCharges": 79.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.830545,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6833-JMZYP",
+    "tenure": 15,
+    "MonthlyCharges": 94.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.829023,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0616-ATFGB",
+    "tenure": 1,
+    "MonthlyCharges": 25.05,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.82826,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "2856-HYAPG",
+    "tenure": 1,
+    "MonthlyCharges": 68.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.82816,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9050-IKDZA",
+    "tenure": 2,
+    "MonthlyCharges": 81.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.827356,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8873-GLDMH",
+    "tenure": 6,
+    "MonthlyCharges": 73.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.826347,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0923-PNFUB",
+    "tenure": 3,
+    "MonthlyCharges": 83.75,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.825105,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4998-IKFSE",
+    "tenure": 30,
+    "MonthlyCharges": 100.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.825055,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7801-KICAO",
+    "tenure": 18,
+    "MonthlyCharges": 74.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.824457,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8709-KRDVL",
+    "tenure": 33,
+    "MonthlyCharges": 100.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.823214,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "0576-WNXXC",
+    "tenure": 27,
+    "MonthlyCharges": 95.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.822748,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "3877-JRJIP",
+    "tenure": 1,
+    "MonthlyCharges": 59.85,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.822739,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "9940-RHLFB",
+    "tenure": 1,
+    "MonthlyCharges": 75.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.822265,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8380-PEFPE",
+    "tenure": 1,
+    "MonthlyCharges": 71.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.821434,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8266-VBFQL",
+    "tenure": 4,
+    "MonthlyCharges": 90.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.820463,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "1853-UDXBW",
+    "tenure": 1,
+    "MonthlyCharges": 70.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.820439,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4412-YLTKF",
+    "tenure": 27,
+    "MonthlyCharges": 78.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.820368,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3177-LASXD",
+    "tenure": 1,
+    "MonthlyCharges": 71.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.820193,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0506-LVNGN",
+    "tenure": 5,
+    "MonthlyCharges": 75.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.820023,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9840-DVNDC",
+    "tenure": 6,
+    "MonthlyCharges": 80.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.819576,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6910-HADCM",
+    "tenure": 1,
+    "MonthlyCharges": 76.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.819119,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2482-CZGBB",
+    "tenure": 10,
+    "MonthlyCharges": 70.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.818569,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5442-BHQNG",
+    "tenure": 2,
+    "MonthlyCharges": 70.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.818388,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5380-WJKOV",
+    "tenure": 34,
+    "MonthlyCharges": 106.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.817545,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "5339-PXDVH",
+    "tenure": 4,
+    "MonthlyCharges": 90.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.817376,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7534-BFESC",
+    "tenure": 24,
+    "MonthlyCharges": 76.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.816437,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0258-NOKBL",
+    "tenure": 3,
+    "MonthlyCharges": 90.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.815708,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1236-WFCDV",
+    "tenure": 14,
+    "MonthlyCharges": 90.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.815272,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1867-BDVFH",
+    "tenure": 11,
+    "MonthlyCharges": 74.35,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.815122,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1766-GKNMI",
+    "tenure": 29,
+    "MonthlyCharges": 84.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.814923,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2025-JKFWI",
+    "tenure": 13,
+    "MonthlyCharges": 99.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.81465,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "High monthly bill",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1448-PWKYE",
+    "tenure": 1,
+    "MonthlyCharges": 80.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.81453,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7495-OOKFY",
+    "tenure": 8,
+    "MonthlyCharges": 80.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.813232,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7912-SYRQT",
+    "tenure": 7,
+    "MonthlyCharges": 75.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.812412,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4686-UXDML",
+    "tenure": 21,
+    "MonthlyCharges": 99.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.81149,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "5976-JCJRH",
+    "tenure": 10,
+    "MonthlyCharges": 70.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.811477,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6338-AVWCY",
+    "tenure": 3,
+    "MonthlyCharges": 40.15,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.810073,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "0315-LVCRK",
+    "tenure": 11,
+    "MonthlyCharges": 84.8,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.809797,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0491-KAPQG",
+    "tenure": 21,
+    "MonthlyCharges": 73.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.809692,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3672-YITQD",
+    "tenure": 36,
+    "MonthlyCharges": 84.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.808818,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6319-IEJWJ",
+    "tenure": 20,
+    "MonthlyCharges": 90.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.808383,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6956-SMUCM",
+    "tenure": 3,
+    "MonthlyCharges": 99.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.807702,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7571-YXDAD",
+    "tenure": 2,
+    "MonthlyCharges": 74.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.807638,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9050-QLROH",
+    "tenure": 18,
+    "MonthlyCharges": 90.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.807497,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0524-IAVZO",
+    "tenure": 30,
+    "MonthlyCharges": 85.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.806884,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9227-LUNBG",
+    "tenure": 1,
+    "MonthlyCharges": 24.6,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.806801,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "2674-MIAHT",
+    "tenure": 4,
+    "MonthlyCharges": 80.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.805427,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4521-YEEHE",
+    "tenure": 18,
+    "MonthlyCharges": 88.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.805355,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "1894-IGFSG",
+    "tenure": 22,
+    "MonthlyCharges": 89.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.805042,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8617-ENBDS",
+    "tenure": 3,
+    "MonthlyCharges": 73.6,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.803705,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8821-XNHVZ",
+    "tenure": 1,
+    "MonthlyCharges": 80.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.803212,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8621-MNIHH",
+    "tenure": 34,
+    "MonthlyCharges": 94.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.803163,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9506-UXUSK",
+    "tenure": 13,
+    "MonthlyCharges": 70.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.802489,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3296-SILRA",
+    "tenure": 1,
+    "MonthlyCharges": 76.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.801138,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3496-LFSZU",
+    "tenure": 4,
+    "MonthlyCharges": 70.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.800487,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7072-MBHEV",
+    "tenure": 11,
+    "MonthlyCharges": 78.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.800309,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4547-LYTDD",
+    "tenure": 16,
+    "MonthlyCharges": 72.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.799938,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8676-TRMJS",
+    "tenure": 3,
+    "MonthlyCharges": 75.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.797754,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0330-IVZHA",
+    "tenure": 5,
+    "MonthlyCharges": 69.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.797614,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5712-PTIWW",
+    "tenure": 2,
+    "MonthlyCharges": 79.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.796919,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "4029-HPFVY",
+    "tenure": 3,
+    "MonthlyCharges": 70.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.796746,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2135-DQWAQ",
+    "tenure": 5,
+    "MonthlyCharges": 85.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.796516,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9692-TUSXH",
+    "tenure": 18,
+    "MonthlyCharges": 96.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.796357,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "3858-VOBET",
+    "tenure": 23,
+    "MonthlyCharges": 74.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.795894,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "1989-PRJHP",
+    "tenure": 27,
+    "MonthlyCharges": 75.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.795747,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5091-HFAZW",
+    "tenure": 2,
+    "MonthlyCharges": 91.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.794989,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0611-DFXKO",
+    "tenure": 20,
+    "MonthlyCharges": 89.0,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.794184,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6137-NICCO",
+    "tenure": 6,
+    "MonthlyCharges": 94.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.793555,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6680-WKXRZ",
+    "tenure": 3,
+    "MonthlyCharges": 74.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.792597,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0447-RXSGD",
+    "tenure": 24,
+    "MonthlyCharges": 99.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.792026,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "9576-ANLXO",
+    "tenure": 3,
+    "MonthlyCharges": 69.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.791869,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3916-NRPAP",
+    "tenure": 3,
+    "MonthlyCharges": 85.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.79092,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0886-QGENL",
+    "tenure": 27,
+    "MonthlyCharges": 101.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.790556,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "6821-BUXUX",
+    "tenure": 13,
+    "MonthlyCharges": 96.65,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.790532,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "3211-AAPKX",
+    "tenure": 20,
+    "MonthlyCharges": 98.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.790523,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "High monthly bill",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8993-PHFWD",
+    "tenure": 3,
+    "MonthlyCharges": 25.25,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.789713,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "3966-HRMZA",
+    "tenure": 3,
+    "MonthlyCharges": 75.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.789575,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0581-MDMPW",
+    "tenure": 24,
+    "MonthlyCharges": 88.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.788843,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "8637-XJIVR",
+    "tenure": 12,
+    "MonthlyCharges": 78.95,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.788375,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "0388-EOPEX",
+    "tenure": 2,
+    "MonthlyCharges": 74.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.78722,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4128-ETESU",
+    "tenure": 47,
+    "MonthlyCharges": 99.7,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.786859,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "2582-FFFZR",
+    "tenure": 22,
+    "MonthlyCharges": 50.6,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.785884,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "2079-FBMZK",
+    "tenure": 6,
+    "MonthlyCharges": 69.25,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.78581,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4059-IIEBK",
+    "tenure": 7,
+    "MonthlyCharges": 78.55,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.785655,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5899-OUVKV",
+    "tenure": 31,
+    "MonthlyCharges": 94.5,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.784287,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "9167-APMXZ",
+    "tenure": 22,
+    "MonthlyCharges": 84.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.783406,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7881-EVUAD",
+    "tenure": 2,
+    "MonthlyCharges": 42.6,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.781807,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "5533-NHFRF",
+    "tenure": 7,
+    "MonthlyCharges": 44.4,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.781516,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Electronic check payment",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "9907-SWKKF",
+    "tenure": 1,
+    "MonthlyCharges": 25.05,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.781335,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "8938-UMKPI",
+    "tenure": 47,
+    "MonthlyCharges": 106.4,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.780734,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "4818-QIUFN",
+    "tenure": 20,
+    "MonthlyCharges": 79.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.780316,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6646-VRFOL",
+    "tenure": 53,
+    "MonthlyCharges": 103.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.779964,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "3063-QFSZL",
+    "tenure": 1,
+    "MonthlyCharges": 55.4,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.779624,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "9822-OAOVB",
+    "tenure": 1,
+    "MonthlyCharges": 55.45,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.779449,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "8393-DLHGA",
+    "tenure": 25,
+    "MonthlyCharges": 95.9,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.76841,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "High monthly bill"
+    ]
+  },
+  {
+    "customerID": "7018-WBJNK",
+    "tenure": 13,
+    "MonthlyCharges": 78.3,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.755454,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6158-HDPXZ",
+    "tenure": 1,
+    "MonthlyCharges": 25.35,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.740698,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "1452-KIOVK",
+    "tenure": 22,
+    "MonthlyCharges": 89.1,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.723692,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "5022-JNQEQ",
+    "tenure": 9,
+    "MonthlyCharges": 75.85,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.705922,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "2573-GYRUU",
+    "tenure": 48,
+    "MonthlyCharges": 91.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.69077,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "2070-FNEXE",
+    "tenure": 7,
+    "MonthlyCharges": 76.45,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.66614,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4678-DVQEO",
+    "tenure": 1,
+    "MonthlyCharges": 52.2,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.652403,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Electronic check payment",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "5419-KLXBN",
+    "tenure": 25,
+    "MonthlyCharges": 89.15,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.628603,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "4329-YPDDQ",
+    "tenure": 20,
+    "MonthlyCharges": 108.2,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.607679,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "High monthly bill",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3923-CSIHK",
+    "tenure": 50,
+    "MonthlyCharges": 71.05,
+    "Contract": "Month-to-month",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.585745,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "9732-KPKBW",
+    "tenure": 1,
+    "MonthlyCharges": 53.95,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.563456,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Electronic check payment",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "3043-TYBNO",
+    "tenure": 3,
+    "MonthlyCharges": 60.65,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.547745,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "6599-GZWCM",
+    "tenure": 13,
+    "MonthlyCharges": 74.65,
+    "Contract": "One year",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.522766,
+    "top_risk_reasons": [
+      "No tech support",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "7410-KTVFV",
+    "tenure": 18,
+    "MonthlyCharges": 49.55,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.502498,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support"
+    ]
+  },
+  {
+    "customerID": "0670-KDOMA",
+    "tenure": 1,
+    "MonthlyCharges": 20.25,
+    "Contract": "Month-to-month",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.476989,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "5445-GLVOT",
+    "tenure": 22,
+    "MonthlyCharges": 49.8,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.457658,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "3679-XASPY",
+    "tenure": 1,
+    "MonthlyCharges": 19.45,
+    "Contract": "Month-to-month",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.439334,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Electronic check payment",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "3858-XHYJO",
+    "tenure": 40,
+    "MonthlyCharges": 105.75,
+    "Contract": "One year",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.415226,
+    "top_risk_reasons": [
+      "No tech support",
+      "High monthly bill",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6806-YDEUL",
+    "tenure": 6,
+    "MonthlyCharges": 19.5,
+    "Contract": "Month-to-month",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.397968,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Short customer tenure"
+    ]
+  },
+  {
+    "customerID": "5268-DSMNQ",
+    "tenure": 62,
+    "MonthlyCharges": 97.95,
+    "Contract": "One year",
+    "InternetService": "Fiber optic",
+    "TechSupport": "No",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.378939,
+    "top_risk_reasons": [
+      "No tech support",
+      "High monthly bill",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "6137-MFAJN",
+    "tenure": 48,
+    "MonthlyCharges": 44.8,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.364529,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "No tech support",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "4250-ZBWLV",
+    "tenure": 68,
+    "MonthlyCharges": 108.45,
+    "Contract": "One year",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.344839,
+    "top_risk_reasons": [
+      "High monthly bill",
+      "Fiber optic internet",
+      "Electronic check payment"
+    ]
+  },
+  {
+    "customerID": "0128-MKWSG",
+    "tenure": 26,
+    "MonthlyCharges": 45.8,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.320348,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "9367-TCUYN",
+    "tenure": 12,
+    "MonthlyCharges": 20.1,
+    "Contract": "Month-to-month",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.299736,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "9086-YJYXS",
+    "tenure": 34,
+    "MonthlyCharges": 77.2,
+    "Contract": "One year",
+    "InternetService": "DSL",
+    "TechSupport": "No",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.268308,
+    "top_risk_reasons": [
+      "No tech support",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "8204-TIFGJ",
+    "tenure": 23,
+    "MonthlyCharges": 20.3,
+    "Contract": "Month-to-month",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.240161,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "0377-JBKKT",
+    "tenure": 22,
+    "MonthlyCharges": 57.95,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.217673,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "6620-HVDUJ",
+    "tenure": 24,
+    "MonthlyCharges": 60.45,
+    "Contract": "Month-to-month",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.192805,
+    "top_risk_reasons": [
+      "Month-to-month contract",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "5049-MUBWG",
+    "tenure": 26,
+    "MonthlyCharges": 75.0,
+    "Contract": "One year",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.172033,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "8869-LIHMK",
+    "tenure": 64,
+    "MonthlyCharges": 115.1,
+    "Contract": "Two year",
+    "InternetService": "Fiber optic",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.157205,
+    "top_risk_reasons": [
+      "High monthly bill",
+      "Fiber optic internet"
+    ]
+  },
+  {
+    "customerID": "3724-BSCVH",
+    "tenure": 10,
+    "MonthlyCharges": 20.45,
+    "Contract": "One year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.138561,
+    "top_risk_reasons": [
+      "Short customer tenure",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "5312-TSZVC",
+    "tenure": 15,
+    "MonthlyCharges": 19.65,
+    "Contract": "One year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.118623,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "5847-MXBEO",
+    "tenure": 22,
+    "MonthlyCharges": 20.3,
+    "Contract": "One year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.108473,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "3778-FOAQW",
+    "tenure": 24,
+    "MonthlyCharges": 20.15,
+    "Contract": "One year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.096357,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "1929-ZCBHE",
+    "tenure": 47,
+    "MonthlyCharges": 40.3,
+    "Contract": "One year",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.086434,
+    "top_risk_reasons": [
+      "Electronic check payment",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "0835-DUUIQ",
+    "tenure": 24,
+    "MonthlyCharges": 21.05,
+    "Contract": "One year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.077183,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "1328-EUZHC",
+    "tenure": 18,
+    "MonthlyCharges": 20.1,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.067283,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "0902-RFHOF",
+    "tenure": 38,
+    "MonthlyCharges": 20.1,
+    "Contract": "One year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.054709,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "0336-KXKFK",
+    "tenure": 72,
+    "MonthlyCharges": 61.2,
+    "Contract": "Two year",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.046831,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "8626-PTQGE",
+    "tenure": 69,
+    "MonthlyCharges": 60.05,
+    "Contract": "Two year",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.041185,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "4077-HWUYD",
+    "tenure": 72,
+    "MonthlyCharges": 87.55,
+    "Contract": "Two year",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.036271,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "4674-HGNUA",
+    "tenure": 71,
+    "MonthlyCharges": 89.9,
+    "Contract": "Two year",
+    "InternetService": "DSL",
+    "TechSupport": "Yes",
+    "PaymentMethod": "Credit card (automatic)",
+    "churn_probability": 0.030457,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "4475-NVTLU",
+    "tenure": 45,
+    "MonthlyCharges": 19.2,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Electronic check",
+    "churn_probability": 0.023421,
+    "top_risk_reasons": [
+      "Electronic check payment",
+      "Elevated predicted churn risk"
+    ]
+  },
+  {
+    "customerID": "2068-WWXQZ",
+    "tenure": 46,
+    "MonthlyCharges": 20.05,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.019029,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "2228-BZDEE",
+    "tenure": 54,
+    "MonthlyCharges": 20.1,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Mailed check",
+    "churn_probability": 0.01429,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "5821-MMEIL",
+    "tenure": 57,
+    "MonthlyCharges": 19.9,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.011304,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "6857-TKDJV",
+    "tenure": 67,
+    "MonthlyCharges": 24.65,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.007977,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  },
+  {
+    "customerID": "1166-PQLGG",
+    "tenure": 72,
+    "MonthlyCharges": 19.55,
+    "Contract": "Two year",
+    "InternetService": "No",
+    "TechSupport": "No internet service",
+    "PaymentMethod": "Bank transfer (automatic)",
+    "churn_probability": 0.004669,
+    "top_risk_reasons": [
+      "Elevated predicted churn risk",
+      "Risk profile differs from retained customers"
+    ]
+  }
+]

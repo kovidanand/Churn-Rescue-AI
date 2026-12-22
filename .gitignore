@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+.env
+frontend/.env
+service_account.json
+
+frontend/node_modules/
+frontend/dist/
+.firebase/
+
+backend/data/approved_campaigns.json
+
+.vscode/
