@@ -57,7 +57,7 @@ export interface MetricsResponse {
   threshold_vs_profit: Array<{ threshold: number; profit: number }>
 }
 
-const LOCAL_CAMPAIGN_KEY = 'keepline_campaign_history'
+const LOCAL_CAMPAIGN_KEY = 'churnguard_campaign_history'
 let customersCache: ScoredCustomer[] | null = null
 let metricsCache: MetricsResponse | null = null
 

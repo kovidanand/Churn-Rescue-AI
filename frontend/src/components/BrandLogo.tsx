@@ -15,34 +15,12 @@ export function BrandLogo({
         className="h-9 w-9 shrink-0"
       >
         <rect width="64" height="64" rx="14" fill="#09090B" />
-        <path
-          d="M18 15v34"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeLinecap="round"
-          strokeWidth="6"
-        />
-        <path
-          d="M18 34 33 17"
-          fill="none"
-          stroke="#94A3B8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="6"
-        />
-        <path
-          d="M31 48 46 31"
-          fill="none"
-          stroke="#10B981"
-          strokeLinecap="round"
-          strokeWidth="6"
-        />
-        <path d="m40 31 6 .2-1.2 5.8" fill="none" stroke="#10B981" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5" />
-        <circle cx="46" cy="31" r="3" fill="#10B981" />
+        <path d="M32 12 49 19v13c0 10.6-6.8 19.4-17 23.5C21.8 51.4 15 42.6 15 32V19l17-7Z" fill="none" stroke="#FFFFFF" strokeLinejoin="round" strokeWidth="5" />
+        <path d="M21 34.5 29 42l15-20" fill="none" stroke="#10B981" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5.5" />
       </svg>
       {showWordmark && (
         <span className="text-[17px] font-semibold tracking-tight text-[#09090B]">
-          KeepLine
+          ChurnGuard
         </span>
       )}
     </span>

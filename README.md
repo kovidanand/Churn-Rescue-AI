@@ -1,6 +1,6 @@
-# KeepLine — Profit-Aware Retention Engine
+# ChurnGuard — Profit-Aware Retention Engine
 
-KeepLine is a 100% Firebase serverless retention decision platform. It combines calibrated machine learning, profit-aware offer routing, deterministic policy guardrails, Firebase Authentication, and Firestore campaign audit trails.
+ChurnGuard is a 100% Firebase serverless retention decision platform combining calibrated machine learning, profit-aware offer routing, deterministic policy guardrails, Firebase Authentication, and Firestore campaign audit trails.
 
 **Live application:** https://churn-rescue-ai.web.app  
 **Source repository:** https://github.com/kovidanand/Churn-Rescue-AI
@@ -25,7 +25,7 @@ Cloud Firestore
   -> localStorage fallback when permissions are restricted
 ```
 
-The Firebase project remains `churn-rescue-ai`. The Python backend is retained only for offline training and data science reproducibility; the live application has no external application backend.
+The Firebase project remains `churn-rescue-ai`. The Python backend is retained only for offline training and reproducibility; the live application has no external application backend.
 
 ## Product Workflow
 
@@ -45,22 +45,6 @@ The Firebase project remains `churn-rescue-ai`. The Python backend is retained o
 | 15% Loyalty Cap | High risk, month-to-month contract | 15% x 3 months | 45% |
 | $0 Onboarding | 35%-threshold risk, tenure <= 12 months | $0 | 20% |
 | Protect Margin / No Offer | Low risk or cost exceeds expected savings | $0 | 0% |
-
-## Repository Layout
-
-```text
-backend/ml/train.py             Offline reproducible ML training
-backend/ml/artifacts/           Committed model/evaluation artifacts
-frontend/public/data/           Static ML JSON artifacts
-frontend/src/pages/             Landing and authentication views
-frontend/src/components/        Brand and dashboard shell
-frontend/src/context/           Firebase Authentication context
-frontend/src/services/          Firebase, API, and retention engine
-data/                           Telco training dataset
-firebase.json                   Hosting + Firestore configuration
-firestore.rules                 Campaign collection rules
-.firebaserc                     Firebase project mapping
-```
 
 ## Local Development
 
@@ -92,4 +76,4 @@ The offline pipeline compares a majority-class baseline, Logistic Regression wit
 .venv\Scripts\python.exe backend/ml/train.py
 ```
 
-The live KeepLine frontend does not retrain or invoke Python.
+The live ChurnGuard frontend does not retrain or invoke Python.

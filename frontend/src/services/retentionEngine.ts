@@ -251,7 +251,7 @@ export function draftRetentionEmail(
     `We would like to help with ${customer.offer_name}.\n\n` +
     `Our team is here to listen and make your experience easier. ` +
     `Please reply if you would like to discuss the next steps.\n\n` +
-    `Warmly,\nThe KeepLine team`
+    `Warmly,\nThe ChurnGuard team`
   return {
     subject,
     body,

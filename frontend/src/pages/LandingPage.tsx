@@ -36,7 +36,7 @@ export function LandingPage() {
       <header className="border-b border-[#18181B] bg-[#F7F7F5]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 lg:px-8">
           <div className="flex items-center gap-5">
-            <Link to="/" aria-label="KeepLine home"><BrandLogo /></Link>
+            <Link to="/" aria-label="ChurnGuard home"><BrandLogo /></Link>
             <span className="hidden border-l border-zinc-300 pl-5 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 sm:block">
               MODEL: LOG-REG 0.8351 AUC
             </span>
@@ -93,7 +93,7 @@ export function LandingPage() {
                   </div>
                   <div>
                     <div className="mb-2 flex justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                      <span>KeepLine 4-Segment Net Retained</span><span>{Math.round((calculator.netRetained / budget) * 100)}%</span>
+                      <span>ChurnGuard 4-Segment Net Retained</span><span>{Math.round((calculator.netRetained / budget) * 100)}%</span>
                     </div>
                     <div className="h-2 overflow-hidden bg-zinc-800">
                       <div className="h-full bg-[#059669] transition-all duration-300" style={{ width: `${Math.min(100, (calculator.netRetained / budget) * 100)}%` }} />
@@ -101,7 +101,7 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between bg-[#09090B] py-4">
-                  <span className="text-sm text-zinc-400">KeepLine 4-Segment Net Retained</span>
+                  <span className="text-sm text-zinc-400">ChurnGuard 4-Segment Net Retained</span>
                   <strong className="font-mono text-lg tabular-nums text-[#10B981]">{money(calculator.netRetained)}</strong>
                 </div>
               </div>
