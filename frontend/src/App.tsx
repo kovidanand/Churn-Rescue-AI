@@ -78,6 +78,7 @@ function App() {
   const [selectedId, setSelectedId] = useState('')
   const [search, setSearch] = useState('')
   const [offerFilter, setOfferFilter] = useState('All')
+  const [riskTier, setRiskTier] = useState('All')
   const [emailBody, setEmailBody] = useState('')
   const [guardrails, setGuardrails] = useState<{
     passed: boolean
@@ -131,10 +132,18 @@ function App() {
         )
       return (
         matchesSearch &&
-        (offerFilter === 'All' || customer.offer_name === offerFilter)
+        (offerFilter === 'All' || customer.offer_name === offerFilter) &&
+        (riskTier === 'All' ||
+          (riskTier === 'High Risk ≥ 70%' &&
+            customer.churn_probability >= 0.7) ||
+          (riskTier === 'Medium Risk' &&
+            customer.churn_probability >= 0.35 &&
+            customer.churn_probability < 0.7) ||
+          (riskTier === 'Protected Margin' &&
+            customer.offer_name === 'No Offer / Protect Margin'))
       )
     })
-  }, [roi, search, offerFilter])
+  }, [roi, search, offerFilter, riskTier])
 
   const segmentChartData = useMemo(() => {
     const rows: Array<{ name: string; saved: number; cost: number }> = []
@@ -300,7 +309,7 @@ function App() {
             <p className="mt-1 text-sm text-slate-500">Prioritize and personalize customer outreach.</p>
             <div className="mt-6 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
               <article className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div className="flex gap-3 border-b border-slate-200 p-4">
+                <div className="flex flex-wrap gap-3 border-b border-[#E4E4E7] p-4">
                   <div className="relative flex-1">
                     <Search className="absolute left-3 top-2.5 text-slate-400" size={18} />
                     <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search customer or risk reason" className="w-full rounded-lg border border-slate-200 py-2 pl-10 pr-3 text-sm" />
@@ -311,6 +320,12 @@ function App() {
                     <option>Loyalty Discount 15% (3 mo)</option>
                     <option>Onboarding Guide</option>
                     <option>No Offer / Protect Margin</option>
+                  </select>
+                  <select value={riskTier} onChange={(event) => setRiskTier(event.target.value)} className="rounded-lg border border-[#E4E4E7] px-3 py-2 text-sm focus:border-[#09090B] focus:outline-none">
+                    <option>All</option>
+                    <option>High Risk ≥ 70%</option>
+                    <option>Medium Risk</option>
+                    <option>Protected Margin</option>
                   </select>
                 </div>
                 <div className="overflow-x-auto">

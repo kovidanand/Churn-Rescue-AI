@@ -32,11 +32,11 @@ export function LandingPage() {
     }).format(value)
 
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#09090B]">
+    <div className="min-h-screen bg-[#F7F7F5] text-[#09090B] architectural-grid">
       <header className="border-b border-[#18181B] bg-[#F7F7F5]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 lg:px-8">
           <div className="flex items-center gap-5">
-            <Link to="/" aria-label="ChurnRescue AI home"><BrandLogo /></Link>
+            <Link to="/" aria-label="KeepLine home"><BrandLogo /></Link>
             <span className="hidden border-l border-zinc-300 pl-5 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-500 sm:block">
               MODEL: LOG-REG 0.8351 AUC
             </span>
@@ -53,7 +53,7 @@ export function LandingPage() {
       <main className="mx-auto max-w-[1440px] px-5 py-5 lg:px-8">
         <section className="grid border border-[#18181B] bg-white lg:grid-cols-[3fr_2fr]">
           <div className="flex min-h-[520px] flex-col justify-between border-b border-[#18181B] p-8 lg:border-b-0 lg:border-r lg:p-12">
-            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#059669]">Revenue Terminal / 01</p>
+            <p className="font-mono text-xs uppercase tracking-[0.22em] text-[#059669]">Revenue Terminal / 01 / Margin Calculator</p>
             <div>
               <h1 className="max-w-4xl text-[clamp(3.2rem,7vw,7.5rem)] font-black leading-[0.88] tracking-[-0.065em]">
                 Stop Paying Customers Who Were Never Leaving.
@@ -82,8 +82,26 @@ export function LandingPage() {
                   <span className="text-sm text-zinc-400">Blanket Discount Waste</span>
                   <strong className="font-mono text-lg tabular-nums text-[#F43F5E]">{money(calculator.blanketWaste)}</strong>
                 </div>
+                <div className="mt-6 space-y-4">
+                  <div>
+                    <div className="mb-2 flex justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      <span>Blanket 20% Discount Waste</span><span>{Math.round((calculator.blanketWaste / budget) * 100)}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden bg-zinc-800">
+                      <div className="h-full bg-[#F43F5E] transition-all duration-300" style={{ width: `${Math.min(100, (calculator.blanketWaste / budget) * 100)}%` }} />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="mb-2 flex justify-between font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      <span>KeepLine 4-Segment Net Retained</span><span>{Math.round((calculator.netRetained / budget) * 100)}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden bg-zinc-800">
+                      <div className="h-full bg-[#059669] transition-all duration-300" style={{ width: `${Math.min(100, (calculator.netRetained / budget) * 100)}%` }} />
+                    </div>
+                  </div>
+                </div>
                 <div className="flex items-center justify-between bg-[#09090B] py-4">
-                  <span className="text-sm text-zinc-400">ChurnRescue Net Retained</span>
+                  <span className="text-sm text-zinc-400">KeepLine 4-Segment Net Retained</span>
                   <strong className="font-mono text-lg tabular-nums text-[#10B981]">{money(calculator.netRetained)}</strong>
                 </div>
               </div>
@@ -97,7 +115,7 @@ export function LandingPage() {
 
         <section className="mt-5 grid border border-[#18181B] bg-white lg:grid-cols-[1.4fr_0.8fr_1fr]">
           <div className="border-b border-[#18181B] p-7 lg:border-b-0 lg:border-r">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">04 / Decision Matrix</p>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">02 / Decision Matrix</p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight">Four segments. One margin rule.</h2>
             <div className="mt-7 overflow-hidden border border-zinc-300">
               {matrixRows.map(([segment, cost, rate]) => (
@@ -111,7 +129,7 @@ export function LandingPage() {
           </div>
 
           <div className="border-b border-[#18181B] bg-[#09090B] p-7 text-white lg:border-b-0 lg:border-r">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">Guardrail Inspector</p>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">03 / Policy Guardrails</p>
             <div className="mt-7 border border-zinc-700 bg-zinc-950 p-5 font-mono text-xs leading-7">
               <p className="text-zinc-500">POLICY CHECK / LIVE</p>
               <p className="mt-3 text-[#10B981]"><Check className="mr-2 inline h-4 w-4" />Discount &lt;= 15% cap</p>
@@ -122,7 +140,7 @@ export function LandingPage() {
           </div>
 
           <div className="p-7">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">Stack Ingestion</p>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">04 / Data Ingestion</p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight">From signal to queue.</h2>
             <div className="mt-7 space-y-3 font-mono text-xs">
               {['Stripe / Billing', 'HubSpot / CRM', 'Zendesk'].map((item) => (

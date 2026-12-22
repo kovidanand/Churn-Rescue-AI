@@ -76,7 +76,7 @@ export function AuthPage({ mode }: AuthPageProps) {
       <aside className="hidden flex-col justify-between bg-[#0F172A] p-12 text-white lg:flex">
         <BrandLogo className="[&>span]:!text-white [&>span>span]:!text-[#10B981]" />
         <div className="max-w-lg">
-          <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">ChurnRescue AI</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-emerald-400">KeepLine</p>
           <h1 className="mt-4 text-5xl font-semibold leading-tight">
             Retention decisions backed by unit economics, not guesswork.
           </h1>
@@ -157,7 +157,7 @@ export function AuthPage({ mode }: AuthPageProps) {
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-500">
-            {isSignUp ? 'Already have an account?' : 'New to ChurnRescue AI?'}{' '}
+            {isSignUp ? 'Already have an account?' : 'New to KeepLine?'}{' '}
             <Link to={isSignUp ? '/signin' : '/signup'} className="font-semibold text-emerald-700">
               {isSignUp ? 'Sign in' : 'Create account'}
             </Link>
