@@ -3,7 +3,6 @@ import {
   CircleAlert,
   Mail,
   Search,
-  ShieldCheck,
   TrendingUp,
   XCircle,
 } from 'lucide-react'
@@ -26,11 +25,13 @@ import {
   type MetricsResponse,
   type RoiResponse,
 } from './services/api'
+import { BrandLogo } from './components/BrandLogo'
+import { LandingPage } from './components/LandingPage'
 
 type Tab = 'roi' | 'queue' | 'evaluation'
 
 const tabs: Array<{ id: Tab; label: string }> = [
-  { id: 'roi', label: 'ROI Command Center' },
+  { id: 'roi', label: 'Executive ROI' },
   { id: 'queue', label: 'Retention Queue' },
   { id: 'evaluation', label: 'Model Evaluation' },
 ]
@@ -64,6 +65,7 @@ function Kpi({
 }
 
 function App() {
+  const [view, setView] = useState<'landing' | 'dashboard'>('landing')
   const [tab, setTab] = useState<Tab>('roi')
   const [budget, setBudget] = useState(2000)
   const [threshold, setThreshold] = useState(0.5)
@@ -81,6 +83,8 @@ function App() {
   } | null>(null)
   const [toast, setToast] = useState('')
   const [error, setError] = useState('')
+  const [roiLoading, setRoiLoading] = useState(true)
+  const [metricsLoading, setMetricsLoading] = useState(false)
 
   useEffect(() => {
     api.health()
@@ -89,22 +93,26 @@ function App() {
   }, [])
 
   useEffect(() => {
+    setRoiLoading(true)
     api.roiSimulation(budget, threshold)
       .then((data) => {
         setRoi(data)
         setSelectedId((current) => current || data.customers[0]?.customerID || '')
       })
       .catch((reason: Error) => setError(reason.message))
+      .finally(() => setRoiLoading(false))
   }, [budget, threshold])
 
   useEffect(() => {
     if (tab !== 'evaluation') return
+    setMetricsLoading(true)
     Promise.all([api.metrics(), api.campaignHistory()])
       .then(([metricsData, historyData]) => {
         setMetrics(metricsData)
         setHistory(historyData)
       })
       .catch((reason: Error) => setError(reason.message))
+      .finally(() => setMetricsLoading(false))
   }, [tab])
 
   const selected = roi?.customers.find(
@@ -186,23 +194,27 @@ function App() {
     } catch (reason) {
       setError((reason as Error).message)
     }
+
+    if (view === 'landing') {
+      return (
+        <LandingPage
+          onLaunch={() => setView('dashboard')}
+          onMetrics={() => {
+            setView('dashboard')
+            setTab('evaluation')
+          }}
+        />
+      )
+    }
   }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-blue-600 p-2 text-white">
-              <ShieldCheck size={22} />
-            </div>
-            <div>
-              <h1 className="text-lg font-semibold">ChurnRescue AI</h1>
-              <p className="text-xs text-slate-500">
-                Profit-Aware Retention Engine
-              </p>
-            </div>
-          </div>
+          <button onClick={() => setView('landing')} aria-label="Return to landing page">
+            <BrandLogo />
+          </button>
           <span
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${
               healthy
@@ -248,12 +260,16 @@ function App() {
             <p className="mt-1 text-sm text-slate-500">
               Allocate retention spend where expected profit is highest.
             </p>
-            <div className="my-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {roiLoading ? (
+              <div className="my-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                {[0, 1, 2, 3].map((item) => <div key={item} className="h-36 animate-pulse rounded-xl border border-slate-200 bg-slate-100" />)}
+              </div>
+            ) : <div className="my-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Kpi label="At-Risk Revenue ($/mo)" value={money(roi?.summary.at_risk_mrr ?? 0)} detail="Monthly recurring revenue at risk" />
               <Kpi label="Recommended Spend" value={money(roi?.summary.recommended_spend ?? 0)} detail="Budget allocated to selected offers" />
               <Kpi label="Projected Net Savings" value={money(roi?.summary.projected_net_savings ?? 0)} detail="Expected 6-month net value" />
               <Kpi label="Retention ROI" value={`${roi?.summary.roi_multiplier.toFixed(2) ?? '0.00'}x`} detail={`${roi?.summary.customers_targeted ?? 0} customers targeted`} />
-            </div>
+            </div>}
             <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
               <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="font-semibold">Simulation Controls</h3>
@@ -370,7 +386,7 @@ function App() {
           <section>
             <h2 className="text-2xl font-semibold">Model & Business Evaluation</h2>
             <p className="mt-1 text-sm text-slate-500">Model performance, feature drivers, and profit thresholds.</p>
-            <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            {metricsLoading ? <div className="mt-6 h-52 animate-pulse rounded-xl border border-slate-200 bg-slate-100" /> : <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr></thead>
                 <tbody>
@@ -381,7 +397,7 @@ function App() {
                   })}
                 </tbody>
               </table>
-            </article>
+            </article>}
             <div className="mt-6 grid gap-6 xl:grid-cols-2">
               <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h3 className="font-semibold">Top 8 Feature Importances</h3><div className="mt-5 h-[330px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={metrics?.top_feature_importances ?? []} layout="vertical" margin={{ left: 90 }}><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" /><YAxis type="category" dataKey="feature" width={130} tick={{ fontSize: 11 }} /><Tooltip /><Bar dataKey="importance" fill="#2563eb" /></BarChart></ResponsiveContainer></div></article>
               <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h3 className="font-semibold">Threshold vs. Profit</h3><div className="mt-5 h-[330px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={metrics?.threshold_vs_profit ?? []}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="threshold" /><YAxis /><Tooltip /><Line type="monotone" dataKey="profit" stroke="#059669" strokeWidth={3} /></LineChart></ResponsiveContainer></div></article>

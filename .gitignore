@@ -4,7 +4,8 @@ __pycache__/
 .pytest_cache/
 
 .env
-frontend/.env
+frontend/.env*
+!frontend/.env.example
 service_account.json
 
 frontend/node_modules/
