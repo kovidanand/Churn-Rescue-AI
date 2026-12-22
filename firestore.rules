@@ -1,0 +1,20 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /campaigns/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll([
+        'customer_id',
+        'decision',
+        'offer_name'
+      ])
+      && request.resource.data.decision in ['approved', 'dismissed'];
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
