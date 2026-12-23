@@ -33,7 +33,7 @@ class CampaignDecision(BaseModel):
     decision: Literal["approved", "dismissed"]
     offer_name: str
     email_body: str
-    analyst_email: str = "demo-analyst@churnrescue.ai"
+    analyst_email: str = ""
 
 
 app = FastAPI(title="ChurnRescue AI", version="1.0.0")

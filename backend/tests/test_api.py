@@ -69,6 +69,7 @@ def test_campaign_approve_and_history() -> None:
     )
     assert approval.status_code == 200
     assert approval.json()["saved"] is True
+    assert approval.json()["campaign"]["analyst_email"] == ""
 
     history = client.get("/api/campaigns/history")
     assert history.status_code == 200

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { DashboardShell } from './components/DashboardShell'
 import { useAuth } from './context/AuthContext'
 import { AuthPage } from './pages/AuthPage'
@@ -6,6 +6,7 @@ import { LandingPage } from './pages/LandingPage'
 
 function ProtectedDashboard() {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
@@ -13,13 +14,26 @@ function ProtectedDashboard() {
       </div>
     )
   }
-  return user ? <DashboardShell /> : <Navigate to="/signin" replace />
+  return user ? (
+    <DashboardShell />
+  ) : (
+    <Navigate
+      to="/signin"
+      replace
+      state={{ from: `${location.pathname}${location.search}${location.hash}` }}
+    />
+  )
 }
 
 function PublicAuth({ mode }: { mode: 'signin' | 'signup' }) {
   const { user, loading } = useAuth()
+  const location = useLocation()
   if (loading) return null
-  if (user) return <Navigate to="/app" replace />
+  if (user) {
+    const destination =
+      (location.state as { from?: string } | null)?.from ?? '/app'
+    return <Navigate to={destination} replace />
+  }
   return <AuthPage mode={mode} />
 }
 

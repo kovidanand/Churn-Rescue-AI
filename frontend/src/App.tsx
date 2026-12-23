@@ -1,8 +1,9 @@
 import {
   CheckCircle2,
   CircleAlert,
-  Database,
+  Download,
   Mail,
+  Menu,
   Search,
   TrendingUp,
   XCircle,
@@ -33,6 +34,19 @@ import {
   DataConnectionWorkspace,
   type DatasetApply,
 } from './components/DataConnectionWorkspace'
+import {
+  CommandPalette,
+  type CommandAction,
+} from './components/CommandPalette'
+import {
+  DatasetSwitcher,
+  type DatasetChoice,
+} from './components/DatasetSwitcher'
+import { HelpPopover } from './components/HelpPopover'
+import {
+  scoreCustomerRow,
+  type ModelWeights,
+} from './services/inferenceEngine'
 
 type Tab = 'roi' | 'queue' | 'evaluation'
 
@@ -94,10 +108,23 @@ function App() {
   const [roiLoading, setRoiLoading] = useState(true)
   const [metricsLoading, setMetricsLoading] = useState(false)
   const [connectOpen, setConnectOpen] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [datasetSource, setDatasetSource] = useState(
     api.getDatasetSource(),
   )
   const [datasetVersion, setDatasetVersion] = useState(0)
+
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setCommandOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [])
 
   useEffect(() => {
     api.health()
@@ -185,6 +212,138 @@ function App() {
     window.setTimeout(() => setToast(''), 2500)
   }
 
+  const downloadCsv = (name: string, rows: Array<Record<string, unknown>>) => {
+    if (!rows.length) {
+      showToast('Nothing to export')
+      return
+    }
+    const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))]
+    const escape = (value: unknown) =>
+      `"${String(value ?? '').replaceAll('"', '""')}"`
+    const csv = [
+      headers.map(escape).join(','),
+      ...rows.map((row) =>
+        headers.map((header) => escape(row[header])).join(','),
+      ),
+    ].join('\n')
+    const url = URL.createObjectURL(
+      new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+    )
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = name
+    anchor.click()
+    URL.revokeObjectURL(url)
+    showToast(`${name} exported`)
+  }
+
+  const exportQueue = () =>
+    downloadCsv(
+      'churnguard-retention-queue.csv',
+      filteredCustomers.map((customer) => ({
+        customer_id: customer.customerID,
+        churn_probability: customer.churn_probability,
+        monthly_revenue: customer.MonthlyCharges,
+        offer_name: customer.offer_name,
+        expected_6m_saved_revenue:
+          customer.expected_6m_saved_revenue,
+      })),
+    )
+
+  const exportHistory = () =>
+    downloadCsv(
+      'churnguard-campaign-history.csv',
+      history.map((record) => ({ ...record })),
+    )
+
+  const switchDataset = async (choice: DatasetChoice) => {
+    if (choice === 'connect') {
+      setConnectOpen(true)
+      return
+    }
+    if (choice === 'telco') {
+      resetDataset()
+      showToast('Telco dataset selected')
+      return
+    }
+    const path =
+      choice === 'saas'
+        ? '/data/sample_b2b_saas.csv'
+        : '/data/sample_fintech_subs.csv'
+    const response = await fetch(path)
+    const text = await response.text()
+    const lines = text.trim().split('\n')
+    const headers = lines[0].split(',')
+    const rows = lines.slice(1).map((line) =>
+      Object.fromEntries(
+        line.split(',').map((value, index) => [headers[index], value]),
+      ),
+    )
+    const mapping =
+      choice === 'saas'
+        ? {
+            customerID: 'account_id',
+            MonthlyCharges: 'mrr_usd',
+            tenure: 'months_subscribed',
+            Contract: 'billing_cycle',
+            TechSupport: 'tech_support',
+            PaymentMethod: 'payment_method',
+          }
+        : {
+            customerID: 'customer_id',
+            MonthlyCharges: 'monthly_spend',
+            tenure: 'account_age_months',
+            Contract: 'plan_tier',
+            TechSupport: 'support_status',
+            PaymentMethod: 'payment_type',
+          }
+    const weights = (await fetch('/data/model_weights.json').then(
+      (response) => response.json(),
+    )) as ModelWeights
+    const customers = rows.map((row) => {
+      const score = scoreCustomerRow(row, mapping, weights)
+      return {
+        customerID: String(row[mapping.customerID]),
+        tenure: Number(row[mapping.tenure]),
+        MonthlyCharges: Number(row[mapping.MonthlyCharges]),
+        Contract: String(row[mapping.Contract]),
+        InternetService: 'Universal',
+        TechSupport: String(row[mapping.TechSupport]),
+        PaymentMethod: String(row[mapping.PaymentMethod]),
+        churn_probability: score.churn_probability,
+        top_risk_reasons: score.top_risk_reasons,
+      }
+    })
+    api.setCustomerDataset(customers, choice === 'saas' ? 'B2B SaaS' : 'Fintech', {
+      industry: choice === 'saas' ? 'B2B SaaS' : 'Fintech',
+      coveragePct: 80,
+      modelName: 'Base Telco Model',
+      modelAuc: 0.8351,
+    })
+    setDatasetSource(api.getDatasetSource())
+    setDatasetVersion((version) => version + 1)
+    showToast(`${choice === 'saas' ? 'B2B SaaS' : 'Fintech'} dataset selected`)
+  }
+
+  const runCommand = (action: CommandAction) => {
+    if (action === 'roi' || action === 'queue' || action === 'evaluation') {
+      setTab(action)
+    } else if (action === 'connect') {
+      setConnectOpen(true)
+    } else if (action === 'telco' || action === 'saas' || action === 'fintech') {
+      void switchDataset(action)
+    } else if (action === 'high-risk') {
+      setTab('queue')
+      setRiskTier('High Risk ≥ 70%')
+    } else if (action === 'export-queue') {
+      exportQueue()
+    } else if (action === 'export-history') {
+      exportHistory()
+    } else if (action === 'sign-out') {
+      void auth.logout().then(() => navigate('/signin'))
+    }
+  }
+
   const draftEmail = async () => {
     if (!selected) return
     setError('')
@@ -266,12 +425,38 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#09090B]">
+      <a
+        href="#main-content"
+        className="sr-only z-[80] bg-white p-3 font-semibold focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-20 border-b border-[#18181B] bg-[#F7F7F5]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-3 md:px-6">
           <button onClick={() => navigate('/')} aria-label="Return to landing page">
             <BrandLogo />
           </button>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 md:gap-3">
+            <button
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation"
+              className="min-h-11 min-w-11 border border-[#09090B] bg-white md:hidden"
+            >
+              <Menu className="mx-auto" size={18} />
+            </button>
+            <button
+              onClick={() => setCommandOpen(true)}
+              aria-label="Open command palette"
+              className="hidden min-h-11 items-center gap-2 border border-[#09090B] bg-white px-3 text-xs font-semibold md:inline-flex"
+            >
+              <Search size={15} /> <span className="hidden lg:inline">Commands</span>
+              <kbd className="font-mono text-[10px] text-zinc-500">⌘K</kbd>
+            </button>
+            <DatasetSwitcher
+              activeName={datasetSource.name}
+              activeRows={datasetSource.rows}
+              onChoose={(choice) => void switchDataset(choice)}
+            />
             <span className="hidden rounded-full border border-[#E4E4E7] bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-600 md:inline-flex">
               {datasetSource.isTelco
                 ? `Telco · ${datasetSource.rows.toLocaleString()} rows`
@@ -283,12 +468,7 @@ function App() {
             <span className="hidden rounded-full border border-[#E4E4E7] bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-600 lg:inline-flex">
               {datasetSource.coveragePct}% schema coverage
             </span>
-            <button
-              onClick={() => setConnectOpen(true)}
-              className="inline-flex items-center gap-2 border border-[#09090B] bg-white px-3 py-2 text-xs font-semibold transition hover:bg-[#09090B] hover:text-white"
-            >
-              <Database size={14} /> Connect Data
-            </button>
+            <HelpPopover label="Schema Coverage" text="The share of model influence explained by columns present in your connected dataset." />
             {!datasetSource.isTelco && (
               <button
                 onClick={resetDataset}
@@ -310,11 +490,12 @@ function App() {
             </div>
           </div>
         </div>
-        <nav className="mx-auto flex max-w-[1500px] gap-1 px-6">
+        <nav aria-label="Workspace tabs" className="mx-auto hidden max-w-[1500px] gap-1 px-6 md:flex">
           {tabs.map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id)}
+              aria-current={tab === item.id ? 'page' : undefined}
               className={`border-b-2 px-4 py-3 font-mono text-xs font-medium uppercase tracking-wider ${
                 tab === item.id
                   ? 'border-[#059669] text-[#059669]'
@@ -327,6 +508,69 @@ function App() {
         </nav>
       </header>
 
+      {mobileNavOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Workspace navigation"
+          className="fixed inset-0 z-50 bg-[#09090B]/50"
+          onPointerDown={(event) => {
+            if (event.target === event.currentTarget) setMobileNavOpen(false)
+          }}
+        >
+          <nav className="ml-auto h-full w-[min(88vw,360px)] border-l border-[#09090B] bg-[#F7F7F5] p-5">
+            <div className="flex items-center justify-between border-b border-[#09090B] pb-4">
+              <BrandLogo />
+              <button
+                onClick={() => setMobileNavOpen(false)}
+                aria-label="Close navigation"
+                className="min-h-11 min-w-11"
+              >
+                <XCircle size={22} />
+              </button>
+            </div>
+            <div className="mt-5 space-y-2">
+              {tabs.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setTab(item.id)
+                    setMobileNavOpen(false)
+                  }}
+                  aria-current={tab === item.id ? 'page' : undefined}
+                  className="min-h-11 w-full border border-[#09090B] px-4 text-left text-sm font-semibold"
+                >
+                  {item.label}
+                </button>
+              ))}
+              <button
+                onClick={() => {
+                  setConnectOpen(true)
+                  setMobileNavOpen(false)
+                }}
+                className="min-h-11 w-full border border-[#09090B] px-4 text-left text-sm font-semibold"
+              >
+                Connect Data
+              </button>
+              <button
+                onClick={() => {
+                  void auth.logout().then(() => navigate('/signin'))
+                }}
+                className="min-h-11 w-full border border-[#09090B] px-4 text-left text-sm"
+              >
+                Sign out
+              </button>
+            </div>
+          </nav>
+        </div>
+      )}
+
+      <CommandPalette
+        open={commandOpen}
+        onClose={() => setCommandOpen(false)}
+        onAction={runCommand}
+      />
+
       {connectOpen && (
         <DataConnectionWorkspace
           onClose={() => setConnectOpen(false)}
@@ -336,7 +580,7 @@ function App() {
         />
       )}
 
-      <main className="mx-auto max-w-[1500px] px-6 py-8">
+      <main id="main-content" className="mx-auto max-w-[1500px] px-4 py-6 md:px-6 md:py-8">
         {error && (
           <div className="mb-5 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             <CircleAlert size={16} /> {error}
@@ -346,6 +590,10 @@ function App() {
         {tab === 'roi' && (
           <section>
             <h2 className="text-2xl font-semibold">Executive ROI Command Center</h2>
+            <div className="inline-flex items-center">
+              <span className="text-sm text-zinc-600">Net Revenue Retained</span>
+              <HelpPopover label="Net Revenue Retained" text="Expected six-month revenue saved after the cost of the offer." />
+            </div>
             <p className="mt-1 text-sm text-slate-500">
               Allocate retention spend where expected profit is highest.
             </p>
@@ -371,6 +619,7 @@ function App() {
                   Churn Risk Threshold
                   <span className="float-right text-blue-700">{threshold.toFixed(2)}</span>
                 </label>
+                <HelpPopover label="Risk Threshold" text="The minimum churn probability that qualifies a customer for a retention offer." />
                 <input type="range" min="0.3" max="0.7" step="0.05" value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} className="mt-4 w-full accent-blue-600" />
               </aside>
               <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -417,8 +666,14 @@ function App() {
                     <option>Medium Risk</option>
                     <option>Protected Margin</option>
                   </select>
+                  <button
+                    onClick={exportQueue}
+                    className="min-h-11 border border-[#09090B] px-3 text-sm font-semibold"
+                  >
+                    <Download size={15} className="mr-2 inline" /> Export Queue CSV
+                  </button>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                       <tr><th className="px-4 py-3">Customer</th><th>Risk</th><th>Bill</th><th>Top Reason</th><th>Offer</th></tr>
@@ -435,6 +690,36 @@ function App() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+                <div className="space-y-3 p-4 md:hidden">
+                  {filteredCustomers.map((customer) => (
+                    <article key={customer.customerID} className="border border-[#09090B] bg-white p-4">
+                      <div className="flex items-center justify-between">
+                        <strong>{customer.customerID}</strong>
+                        <span className="font-mono text-sm">{Math.round(customer.churn_probability * 100)}%</span>
+                      </div>
+                      <p className="mt-2 text-sm text-zinc-600">{money(customer.MonthlyCharges)} monthly revenue</p>
+                      <p className="mt-1 text-xs text-zinc-600">{customer.offer_name}</p>
+                      <button
+                        onClick={() => {
+                          setSelectedId(customer.customerID)
+                          setEmailBody('')
+                          setGuardrails(null)
+                        }}
+                        className="mt-3 min-h-11 w-full border border-[#09090B] text-sm font-semibold"
+                      >
+                        Open email drafter
+                      </button>
+                    </article>
+                  ))}
+                  {!filteredCustomers.length && (
+                    <div className="border border-[#09090B] p-5 text-sm text-zinc-600">
+                      No customers match these filters.
+                      <button onClick={() => { setSearch(''); setOfferFilter('All'); setRiskTier('All') }} className="mt-3 block min-h-11 border border-[#09090B] px-4 font-semibold">
+                        Clear Filters
+                      </button>
+                    </div>
+                  )}
                 </div>
               </article>
 
@@ -454,7 +739,18 @@ function App() {
                       <Stat label="Net Expected Profit" value={money(selected.net_expected_profit)} />
                     </dl>
                     <button onClick={draftEmail} className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"><Mail size={17} />Draft AI Retention Email</button>
-                    <textarea value={emailBody} onChange={(event) => setEmailBody(event.target.value)} placeholder="Drafted email will appear here..." className="mt-4 h-48 w-full rounded-lg border border-slate-200 p-3 text-sm" />
+                    <textarea aria-label="Drafted retention email" value={emailBody} onChange={(event) => setEmailBody(event.target.value)} placeholder="Drafted email will appear here..." className="mt-4 h-48 w-full rounded-lg border border-slate-200 p-3 text-sm" />
+                    {emailBody && (
+                      <button
+                        onClick={async () => {
+                          await navigator.clipboard.writeText(emailBody)
+                          showToast('Email copied')
+                        }}
+                        className="mt-3 min-h-11 border border-[#09090B] px-4 text-sm font-semibold"
+                      >
+                        Copy Email
+                      </button>
+                    )}
                     {guardrails && (
                       <div className="mt-4 rounded-lg border border-slate-200 p-3">
                         <p className="mb-2 text-sm font-semibold">Policy Guardrail Check</p>
@@ -480,7 +776,10 @@ function App() {
         {tab === 'evaluation' && (
           <section>
             <h2 className="text-2xl font-semibold">Model & Business Evaluation</h2>
-            <p className="mt-1 text-sm text-slate-500">Model performance, feature drivers, and profit thresholds.</p>
+            <p className="mt-1 inline-flex items-center text-sm text-slate-500">
+              Model performance, feature drivers, and profit thresholds.
+              <HelpPopover label="ROC-AUC" text="A score from 0 to 1 showing how well the model ranks churn risk." />
+            </p>
             {metricsLoading ? <div className="mt-6 h-52 animate-pulse rounded-xl border border-slate-200 bg-slate-100" /> : <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr></thead>
@@ -499,7 +798,16 @@ function App() {
             </div>
             <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <h3 className="border-b border-slate-200 px-5 py-4 font-semibold">Approved Campaign History</h3>
-              <table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Customer</th><th>Decision</th><th>Offer</th><th>Timestamp</th></tr></thead><tbody>{history.map((record, index) => <tr key={`${record.customer_id}-${index}`} className="border-t"><td className="px-5 py-3 font-medium">{record.customer_id}</td><td>{record.decision}</td><td>{record.offer_name}</td><td>{new Date(record.timestamp).toLocaleString()}</td></tr>)}</tbody></table>
+              <div className="flex justify-end border-b border-slate-200 p-3">
+                <button onClick={exportHistory} className="min-h-11 border border-[#09090B] px-4 text-sm font-semibold">
+                  <Download size={15} className="mr-2 inline" /> Export History CSV
+                </button>
+              </div>
+              {history.length ? (
+                <table className="w-full text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-5 py-3">Customer</th><th>Decision</th><th>Offer</th><th>Timestamp</th></tr></thead><tbody>{history.map((record, index) => <tr key={`${record.customer_id}-${index}`} className="border-t"><td className="px-5 py-3 font-medium">{record.customer_id}</td><td>{record.decision}</td><td>{record.offer_name}</td><td>{new Date(record.timestamp).toLocaleString()}</td></tr>)}</tbody></table>
+              ) : (
+                <div className="p-6 text-sm text-zinc-600">No campaign decisions have been logged yet.</div>
+              )}
             </article>
           </section>
         )}

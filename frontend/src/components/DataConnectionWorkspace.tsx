@@ -167,6 +167,14 @@ export function DataConnectionWorkspace({
       .catch((reason: Error) => setError(reason.message))
   }, [])
 
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [onClose])
+
   const currentWeights =
     modelMode === 'custom' && customWeights ? customWeights : baseWeights
   const mappingFields = useMemo(() => {
@@ -538,6 +546,11 @@ export function DataConnectionWorkspace({
                 </select>
               </div>
 
+              {!Object.keys(mapping).length && (
+                <div className="mt-5 border border-[#09090B] bg-white p-4 text-sm">
+                  No columns were auto-mapped. Choose a source column below.
+                </div>
+              )}
               <div className="mt-5 grid gap-3 md:grid-cols-2">
                 {mappingFields.map((field) => (
                   <label key={field} className="border border-zinc-300 bg-white p-3 text-xs">
@@ -597,6 +610,14 @@ export function DataConnectionWorkspace({
               {trainingWarning && (
                 <p className="mt-3 text-xs text-amber-700">{trainingWarning}</p>
               )}
+            </div>
+          )}
+
+          {step === 3 && rawData && !currentWeights && (
+            <div className="space-y-3" aria-label="Loading model">
+              {[0, 1, 2, 3].map((item) => (
+                <div key={item} className="h-14 animate-pulse border border-zinc-300 bg-zinc-100" />
+              ))}
             </div>
           )}
 

@@ -5,7 +5,7 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BrandLogo } from '../components/BrandLogo'
 import { useAuth } from '../context/AuthContext'
 
@@ -15,6 +15,7 @@ type AuthPageProps = {
 
 export function AuthPage({ mode }: AuthPageProps) {
   const navigate = useNavigate()
+  const location = useLocation()
   const auth = useAuth()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -24,6 +25,8 @@ export function AuthPage({ mode }: AuthPageProps) {
   const [resetSent, setResetSent] = useState(false)
   const [cooldown, setCooldown] = useState(0)
   const isSignUp = mode === 'signup'
+  const destination =
+    (location.state as { from?: string } | null)?.from ?? '/app'
 
   useEffect(() => {
     if (!cooldown) return
@@ -37,7 +40,7 @@ export function AuthPage({ mode }: AuthPageProps) {
     try {
       if (isSignUp) await auth.signUpWithEmail(name, email, password)
       else await auth.signInWithEmail(email, password)
-      navigate('/app')
+      navigate(destination, { replace: true })
     } catch {
       // AuthContext exposes the friendly inline message.
     } finally {
@@ -49,7 +52,7 @@ export function AuthPage({ mode }: AuthPageProps) {
     setBusy(true)
     try {
       await auth.signInWithGoogle()
-      navigate('/app')
+      navigate(destination, { replace: true })
     } catch {
       // AuthContext exposes the friendly inline message.
     } finally {
@@ -72,7 +75,7 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <main className="grid min-h-screen bg-[#F7F7F5] lg:grid-cols-[0.9fr_1.1fr]">
+    <main id="main-content" className="grid min-h-screen bg-[#F7F7F5] lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="hidden flex-col justify-between bg-[#0F172A] p-12 text-white lg:flex">
         <BrandLogo className="[&>span]:!text-white [&>span>span]:!text-[#10B981]" />
         <div className="max-w-lg">
