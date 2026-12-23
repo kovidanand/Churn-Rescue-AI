@@ -54,3 +54,35 @@ textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  header,
+  nav,
+  main,
+  .print-hide {
+    display: none !important;
+  }
+
+  .executive-brief-overlay {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .executive-brief-sheet {
+    max-width: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

@@ -2,9 +2,11 @@ import {
   CheckCircle2,
   CircleAlert,
   Download,
+  FileText,
   Mail,
   Menu,
   Search,
+  SlidersHorizontal,
   TrendingUp,
   XCircle,
 } from 'lucide-react'
@@ -24,8 +26,10 @@ import {
 import { useNavigate } from 'react-router-dom'
 import {
   api,
+  type CampaignOutcome,
   type CampaignRecord,
   type MetricsResponse,
+  type PolicySettings,
   type RoiResponse,
 } from './services/api'
 import { BrandLogo } from './components/BrandLogo'
@@ -43,6 +47,13 @@ import {
   type DatasetChoice,
 } from './components/DatasetSwitcher'
 import { HelpPopover } from './components/HelpPopover'
+import { PolicySettingsDrawer } from './components/PolicySettingsDrawer'
+import { RiskWhatIfPanel } from './components/RiskWhatIfPanel'
+import { ExecutiveBriefModal } from './components/ExecutiveBriefModal'
+import {
+  DEFAULT_POLICY_SETTINGS,
+  discountOfferName,
+} from './services/policySettings'
 import {
   scoreCustomerRow,
   type ModelWeights,
@@ -90,6 +101,9 @@ function App() {
   const [tab, setTab] = useState<Tab>('roi')
   const [budget, setBudget] = useState(2000)
   const [threshold, setThreshold] = useState(0.5)
+  const [holdoutPct, setHoldoutPct] = useState(0)
+  const [policy, setPolicy] = useState<PolicySettings>(DEFAULT_POLICY_SETTINGS)
+  const [baseWeights, setBaseWeights] = useState<ModelWeights | null>(null)
   const [roi, setRoi] = useState<RoiResponse | null>(null)
   const [metrics, setMetrics] = useState<MetricsResponse | null>(null)
   const [history, setHistory] = useState<CampaignRecord[]>([])
@@ -108,6 +122,8 @@ function App() {
   const [loadedRoiKey, setLoadedRoiKey] = useState('')
   const [loadedMetricsKey, setLoadedMetricsKey] = useState('')
   const [connectOpen, setConnectOpen] = useState(false)
+  const [policyOpen, setPolicyOpen] = useState(false)
+  const [briefOpen, setBriefOpen] = useState(false)
   const [commandOpen, setCommandOpen] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [datasetSource, setDatasetSource] = useState(
@@ -117,7 +133,8 @@ function App() {
   const toastTimer = useRef<number | null>(null)
   const mobileMenuButton = useRef<HTMLButtonElement>(null)
 
-  const currentRoiKey = `${budget}:${threshold}:${datasetVersion}`
+  const policyKey = `${policy.maxDiscountPct}:${policy.discountDurationMonths}:${policy.conciergeCost}:${policy.grossMarginPct}:${policy.assumedSaveRates.concierge}:${policy.assumedSaveRates.discount}:${policy.assumedSaveRates.onboarding}:${policy.blockRefundPromises}:${policy.bannedPhrases}`
+  const currentRoiKey = `${budget}:${threshold}:${holdoutPct}:${datasetVersion}:${policyKey}`
   const roiLoading = loadedRoiKey !== currentRoiKey
   const currentMetricsKey = `${auth.user?.uid ?? 'anon'}:${datasetVersion}`
   const metricsLoading = tab === 'evaluation' && loadedMetricsKey !== currentMetricsKey
@@ -149,11 +166,25 @@ function App() {
     api.health()
       .then(() => setHealthy(true))
       .catch(() => setHealthy(false))
+    api.getBaseWeights().then((weights) => setBaseWeights(weights))
   }, [])
 
   useEffect(() => {
     let cancelled = false
-    api.roiSimulation(budget, threshold)
+    api.getPolicySettings(auth.user?.uid).then((loaded) => {
+      if (!cancelled) setPolicy(loaded)
+    })
+    api.campaignHistory(auth.user?.uid).then((records) => {
+      if (!cancelled) setHistory(records)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [auth.user?.uid])
+
+  useEffect(() => {
+    let cancelled = false
+    api.roiSimulation(budget, threshold, policy, holdoutPct)
       .then((data) => {
         if (cancelled) return
         setRoi(data)
@@ -168,7 +199,7 @@ function App() {
     return () => {
       cancelled = true
     }
-  }, [budget, threshold, datasetVersion, currentRoiKey])
+  }, [budget, threshold, holdoutPct, datasetVersion, policy, currentRoiKey])
 
   useEffect(() => {
     if (tab !== 'evaluation') return
@@ -220,13 +251,64 @@ function App() {
     })
   }, [roi, search, offerFilter, riskTier])
 
+  const observedStats = useMemo(() => {
+    const resolved = history.filter(
+      (record) => record.outcome === 'retained' || record.outcome === 'churned',
+    )
+    const offeredResolved = resolved.filter(
+      (record) => (record.cohort_group ?? 'offered') === 'offered',
+    )
+    const holdoutResolved = resolved.filter(
+      (record) => record.cohort_group === 'holdout',
+    )
+    const offeredRetained = offeredResolved.filter(
+      (record) => record.outcome === 'retained',
+    ).length
+    const holdoutRetained = holdoutResolved.filter(
+      (record) => record.outcome === 'retained',
+    ).length
+    const customerMap = new Map(
+      (roi?.customers ?? []).map((customer) => [customer.customerID, customer]),
+    )
+    const retainedValue = offeredResolved
+      .filter((record) => record.outcome === 'retained')
+      .reduce((sum, record) => {
+        const customer = customerMap.get(record.customer_id)
+        const mrr = customer?.MonthlyCharges ?? 0
+        return sum + 6 * mrr * (policy.grossMarginPct / 100)
+      }, 0)
+    const totalSpend = offeredResolved.reduce((sum, record) => {
+      const customer = customerMap.get(record.customer_id)
+      return sum + (customer?.offer_cost ?? 0)
+    }, 0)
+    return {
+      resolvedCount: resolved.length,
+      offeredCount: offeredResolved.length,
+      holdoutCount: holdoutResolved.length,
+      offeredRate:
+        offeredResolved.length > 0
+          ? offeredRetained / offeredResolved.length
+          : 0,
+      holdoutRate:
+        holdoutResolved.length > 0
+          ? holdoutRetained / holdoutResolved.length
+          : 0,
+      retainedValue,
+      costPerSaved: offeredRetained > 0 ? totalSpend / offeredRetained : 0,
+    }
+  }, [history, roi, policy.grossMarginPct])
+
+  const observedStatusLine =
+    observedStats.resolvedCount < 5
+      ? 'Showing projected estimates—log at least 5 campaign outcomes to track observed lift.'
+      : `Observed save rate: ${Math.round(observedStats.offeredRate * 100)}% Offered (n=${observedStats.offeredCount}) vs. ${Math.round(observedStats.holdoutRate * 100)}% Holdout (n=${observedStats.holdoutCount}).`
+
   const segmentChartData = useMemo(() => {
     const rows: Array<{ name: string; saved: number; cost: number }> = []
     for (const customer of roi?.customers ?? []) {
-      const name =
-        customer.offer_name === 'Loyalty Discount 15% (3 mo)'
-          ? 'Loyalty Discount 15%'
-          : customer.offer_name
+      const name = customer.offer_name.startsWith('Loyalty Discount')
+        ? `Loyalty ${policy.maxDiscountPct}%`
+        : customer.offer_name
       const row = rows.find((item) => item.name === name)
       if (row) {
         row.saved += customer.expected_6m_saved_revenue
@@ -240,7 +322,7 @@ function App() {
       }
     }
     return rows
-  }, [roi])
+  }, [roi, policy.maxDiscountPct])
 
   const showToast = (message: string) => {
     setToast(message)
@@ -278,6 +360,7 @@ function App() {
       'churnguard-retention-queue.csv',
       filteredCustomers.map((customer) => ({
         customer_id: customer.customerID,
+        cohort_group: customer.cohort_group,
         churn_probability: customer.churn_probability,
         monthly_revenue: customer.MonthlyCharges,
         offer_name: customer.offer_name,
@@ -289,7 +372,15 @@ function App() {
   const exportHistory = () =>
     downloadCsv(
       'churnguard-campaign-history.csv',
-      history.map((record) => ({ ...record })),
+      history.map((record) => ({
+        customer_id: record.customer_id,
+        decision: record.decision,
+        offer_name: record.offer_name,
+        cohort_group: record.cohort_group ?? 'offered',
+        outcome: record.outcome ?? 'pending',
+        outcome_updated_at: record.outcome_updated_at ?? '',
+        timestamp: record.timestamp,
+      })),
     )
 
   const switchDataset = async (choice: DatasetChoice) => {
@@ -366,6 +457,10 @@ function App() {
       setTab(action)
     } else if (action === 'connect') {
       setConnectOpen(true)
+    } else if (action === 'policy-settings') {
+      setPolicyOpen(true)
+    } else if (action === 'executive-brief') {
+      setBriefOpen(true)
     } else if (action === 'telco' || action === 'saas' || action === 'fintech') {
       void switchDataset(action)
     } else if (action === 'high-risk') {
@@ -388,6 +483,8 @@ function App() {
         selected.customerID,
         budget,
         threshold,
+        policy,
+        holdoutPct,
       )
       setEmailBody(response.email_body)
       setGuardrails(response.guardrails)
@@ -399,13 +496,16 @@ function App() {
   const recordCampaign = async (decision: 'approved' | 'dismissed') => {
     if (!selected) return
     try {
-      await api.approveCampaign({
+      const result = await api.approveCampaign({
         customer_id: selected.customerID,
         decision,
         offer_name: selected.offer_name,
         email_body: emailBody,
         analyst_email: auth.user?.email ?? '',
+        cohort_group: selected.cohort_group,
+        outcome: 'pending',
       }, auth.user?.uid)
+      setHistory((current) => [result.campaign, ...current])
       showToast(
         decision === 'approved'
           ? 'Campaign approved and logged'
@@ -416,12 +516,42 @@ function App() {
     }
   }
 
+  const handleSavePolicy = async (next: PolicySettings) => {
+    const saved = await api.savePolicySettings(next, auth.user?.uid)
+    setPolicy(saved)
+    showToast('Policy settings saved')
+  }
+
+  const handleOutcomeChange = async (
+    record: CampaignRecord,
+    outcome: CampaignOutcome,
+  ) => {
+    const updated = await api.updateCampaignOutcome(
+      record,
+      outcome,
+      auth.user?.uid,
+    )
+    setHistory((current) =>
+      current.map((item) =>
+        (record.id && item.id === record.id) ||
+        (item.customer_id === record.customer_id &&
+          item.timestamp === record.timestamp)
+          ? updated
+          : item,
+      ),
+    )
+    showToast(`Outcome marked ${outcome}`)
+  }
+
   const handleDatasetApply = async (dataset: DatasetApply) => {
     api.setCustomerDataset(dataset.customers, dataset.sourceName, {
       industry: dataset.industry,
       coveragePct: dataset.coveragePct,
       modelName: dataset.modelName,
       modelAuc: dataset.modelAuc,
+      rawRows: dataset.rawRows,
+      mapping: dataset.mapping,
+      weights: dataset.weights,
     })
     setDatasetSource(api.getDatasetSource())
     setSelectedId('')
@@ -488,6 +618,22 @@ function App() {
             >
               <Search size={15} aria-hidden="true" /> <span className="hidden lg:inline">Commands</span>
               <kbd className="font-mono text-[10px] text-zinc-600">⌘K</kbd>
+            </button>
+            <button
+              onClick={() => setPolicyOpen(true)}
+              aria-label="Open Policy Settings"
+              className="hidden min-h-11 items-center gap-1.5 border border-[#09090B] bg-white px-3 text-xs font-semibold md:inline-flex"
+            >
+              <SlidersHorizontal size={14} aria-hidden="true" />
+              <span className="hidden lg:inline">Policy</span>
+            </button>
+            <button
+              onClick={() => setBriefOpen(true)}
+              aria-label="Open Executive Brief"
+              className="hidden min-h-11 items-center gap-1.5 border border-[#09090B] bg-white px-3 text-xs font-semibold md:inline-flex"
+            >
+              <FileText size={14} aria-hidden="true" />
+              <span className="hidden lg:inline">Brief</span>
             </button>
             <DatasetSwitcher
               activeName={datasetSource.name}
@@ -579,6 +725,24 @@ function App() {
               ))}
               <button
                 onClick={() => {
+                  setPolicyOpen(true)
+                  setMobileNavOpen(false)
+                }}
+                className="min-h-11 w-full border border-[#09090B] px-4 text-left text-sm font-semibold"
+              >
+                Policy Settings
+              </button>
+              <button
+                onClick={() => {
+                  setBriefOpen(true)
+                  setMobileNavOpen(false)
+                }}
+                className="min-h-11 w-full border border-[#09090B] px-4 text-left text-sm font-semibold"
+              >
+                Executive Brief
+              </button>
+              <button
+                onClick={() => {
                   setConnectOpen(true)
                   setMobileNavOpen(false)
                 }}
@@ -615,6 +779,24 @@ function App() {
         />
       )}
 
+      <PolicySettingsDrawer
+        open={policyOpen}
+        settings={policy}
+        onSave={handleSavePolicy}
+        onClose={() => setPolicyOpen(false)}
+      />
+
+      <ExecutiveBriefModal
+        open={briefOpen}
+        onClose={() => setBriefOpen(false)}
+        roi={roi}
+        budget={budget}
+        threshold={threshold}
+        policy={policy}
+        dataset={datasetSource}
+        observedStatusLine={observedStatusLine}
+      />
+
       <main id="main-content" className="mx-auto max-w-[1500px] px-4 py-6 md:px-6 md:py-8">
         {error && (
           <div className="mb-5 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -639,9 +821,25 @@ function App() {
             ) : <div className="my-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <Kpi label="At-Risk Revenue ($/mo)" value={money(roi?.summary.at_risk_mrr ?? 0)} detail="Monthly recurring revenue at risk" />
               <Kpi label="Recommended Spend" value={money(roi?.summary.recommended_spend ?? 0)} detail="Budget allocated to selected offers" />
-              <Kpi label="Projected Net Savings" value={money(roi?.summary.projected_net_savings ?? 0)} detail="Expected 6-month net value" />
-              <Kpi label="Retention ROI" value={`${roi?.summary.roi_multiplier.toFixed(2) ?? '0.00'}x`} detail={`${roi?.summary.customers_targeted ?? 0} customers targeted`} />
+              <Kpi label="Projected Net Savings" value={money(roi?.summary.projected_net_savings ?? 0)} detail={policy.grossMarginPct < 100 ? `6-mo gross profit (${policy.grossMarginPct}% margin)` : 'Expected 6-month net value'} />
+              <Kpi label="Retention ROI" value={`${roi?.summary.roi_multiplier.toFixed(2) ?? '0.00'}x`} detail={`${roi?.summary.customers_targeted ?? 0} targeted · ${roi?.summary.holdout_count ?? 0} holdout`} />
             </div>}
+            <div className="mb-6 border border-[#09090B] bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#059669]">
+                  Observed vs. Projected Results
+                </span>
+                <span className="text-xs text-zinc-700">{observedStatusLine}</span>
+              </div>
+              {observedStats.resolvedCount >= 5 && (
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <Stat label="Offered Save Rate" value={`${Math.round(observedStats.offeredRate * 100)}% (n=${observedStats.offeredCount})`} />
+                  <Stat label="Holdout Save Rate" value={`${Math.round(observedStats.holdoutRate * 100)}% (n=${observedStats.holdoutCount})`} />
+                  <Stat label="Observed Retained" value={money(observedStats.retainedValue)} />
+                  <Stat label="Cost / Saved Acct" value={money(observedStats.costPerSaved)} />
+                </div>
+              )}
+            </div>
             <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
               <aside className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="font-semibold">Simulation Controls</h3>
@@ -658,6 +856,28 @@ function App() {
                   <span className="font-mono text-sm tabular-nums text-emerald-700">{threshold.toFixed(2)}</span>
                 </div>
                 <input id="roi-threshold" type="range" min="0.3" max="0.7" step="0.05" value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} className="mt-2 w-full accent-[#059669]" />
+                <div className="mt-8">
+                  <p className="text-sm font-medium text-zinc-800">Holdout Group %</p>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {[0, 10, 20].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setHoldoutPct(pct)}
+                        className={`min-h-10 border font-mono text-xs font-semibold ${
+                          holdoutPct === pct
+                            ? 'border-[#09090B] bg-[#09090B] text-white'
+                            : 'border-zinc-300 bg-white text-zinc-700'
+                        }`}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] text-zinc-600">
+                    Holds back a deterministic slice of eligible accounts as a control group.
+                  </p>
+                </div>
               </aside>
               <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="font-semibold">Expected Saved Revenue vs. Offer Cost</h3>
@@ -693,9 +913,14 @@ function App() {
                   <select aria-label="Filter by offer" value={offerFilter} onChange={(event) => setOfferFilter(event.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
                     <option>All</option>
                     <option>Concierge Support</option>
-                    <option>Loyalty Discount 15% (3 mo)</option>
+                    <option>{discountOfferName(policy)}</option>
                     <option>Onboarding Guide</option>
                     <option>No Offer / Protect Margin</option>
+                  </select>
+                  <select aria-label="Holdout group percentage" value={holdoutPct} onChange={(event) => setHoldoutPct(Number(event.target.value))} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono">
+                    <option value={0}>Holdout 0%</option>
+                    <option value={10}>Holdout 10%</option>
+                    <option value={20}>Holdout 20%</option>
                   </select>
                   <select aria-label="Filter by risk tier" value={riskTier} onChange={(event) => setRiskTier(event.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#09090B] focus:outline-none">
                     <option>All</option>
@@ -722,7 +947,15 @@ function App() {
                           <td><span className={`rounded-full px-2 py-1 text-xs font-semibold ${customer.churn_probability >= 0.7 ? 'bg-red-100 text-red-700' : customer.churn_probability >= 0.35 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>{Math.round(customer.churn_probability * 100)}%</span></td>
                           <td className="font-mono tabular-nums">{money(customer.MonthlyCharges)}</td>
                           <td className="max-w-44 truncate">{customer.top_risk_reasons[0]}</td>
-                          <td className="max-w-44 truncate">{customer.offer_name}</td>
+                          <td className="max-w-44 truncate">
+                            {customer.cohort_group === 'holdout' && customer.eligible ? (
+                              <span className="border border-zinc-400 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-zinc-700">
+                                Holdout Control
+                              </span>
+                            ) : (
+                              customer.offer_name
+                            )}
+                          </td>
                         </tr>
                       ))}
                       {!filteredCustomers.length && (
@@ -785,9 +1018,23 @@ function App() {
                       <Stat label="Contract" value={selected.Contract} />
                       <Stat label="Tech Support" value={selected.TechSupport} />
                       <Stat label="Offer Cost" value={money(selected.offer_cost)} />
-                      <Stat label="6-mo Saved Revenue" value={money(selected.expected_6m_saved_revenue)} />
+                      <Stat label="6-mo Saved Value" value={money(selected.expected_6m_saved_revenue)} />
                       <Stat label="Net Expected Profit" value={money(selected.net_expected_profit)} />
                     </dl>
+                    {selected.cohort_group === 'holdout' && selected.eligible && (
+                      <p className="mt-3 border border-zinc-400 bg-zinc-100 px-3 py-2 font-mono text-xs text-zinc-800">
+                        Holdout Control (No Offer) — excluded from projected spend for fair lift testing.
+                      </p>
+                    )}
+                    <RiskWhatIfPanel
+                      key={selected.customerID}
+                      customer={selected}
+                      weights={api.getActiveScoringContext().weights ?? baseWeights}
+                      mapping={api.getActiveScoringContext().mapping}
+                      rawRow={api.getActiveScoringContext().rawRowFor(selected.customerID)}
+                      grossMarginPct={policy.grossMarginPct}
+                      onToast={showToast}
+                    />
                     <button onClick={draftEmail} className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"><Mail size={17} />Draft AI Retention Email</button>
                     <textarea aria-label="Drafted retention email" value={emailBody} onChange={(event) => setEmailBody(event.target.value)} placeholder="Drafted email will appear here..." className="mt-4 h-48 w-full rounded-lg border border-slate-200 p-3 text-sm" />
                     {emailBody && (
@@ -850,15 +1097,66 @@ function App() {
               <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><h3 className="font-semibold">Threshold vs. Profit</h3><div className="mt-5 h-[330px]"><ResponsiveContainer width="100%" height="100%"><LineChart data={metrics?.threshold_vs_profit ?? []}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="threshold" /><YAxis /><Tooltip /><Line type="monotone" dataKey="profit" stroke="#059669" strokeWidth={3} /></LineChart></ResponsiveContainer></div></article>
             </div>
             <article className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <h3 className="border-b border-slate-200 px-5 py-4 font-semibold">Approved Campaign History</h3>
-              <div className="flex justify-end border-b border-slate-200 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                <div>
+                  <h3 className="font-semibold">Approved Campaign History</h3>
+                  <p className="mt-1 text-xs text-zinc-600">{observedStatusLine}</p>
+                </div>
                 <button onClick={exportHistory} className="min-h-11 border border-[#09090B] px-4 text-sm font-semibold">
                   <Download size={15} className="mr-2 inline" /> Export History CSV
                 </button>
               </div>
               {history.length ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[520px] text-left text-sm"><thead className="bg-slate-50 text-xs uppercase text-zinc-600"><tr><th className="px-5 py-3">Customer</th><th>Decision</th><th>Offer</th><th>Timestamp</th></tr></thead><tbody>{history.map((record, index) => <tr key={`${record.customer_id}-${index}`} className="border-t"><td className="px-5 py-3 font-medium">{record.customer_id}</td><td>{record.decision}</td><td>{record.offer_name}</td><td>{new Date(record.timestamp).toLocaleString()}</td></tr>)}</tbody></table>
+                  <table className="w-full min-w-[680px] text-left text-sm">
+                    <thead className="bg-slate-50 text-xs uppercase text-zinc-600">
+                      <tr>
+                        <th className="px-5 py-3">Customer</th>
+                        <th>Cohort</th>
+                        <th>Decision</th>
+                        <th>Offer</th>
+                        <th>Outcome</th>
+                        <th>Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.map((record, index) => (
+                        <tr key={`${record.id ?? record.customer_id}-${index}`} className="border-t">
+                          <td className="px-5 py-3 font-medium font-mono">{record.customer_id}</td>
+                          <td>
+                            <span className="border border-zinc-300 px-1.5 py-0.5 font-mono text-[10px] uppercase text-zinc-700">
+                              {record.cohort_group ?? 'offered'}
+                            </span>
+                          </td>
+                          <td>{record.decision}</td>
+                          <td>{record.offer_name}</td>
+                          <td>
+                            <div className="inline-flex gap-1 py-1">
+                              {(['pending', 'retained', 'churned'] as const).map((status) => (
+                                <button
+                                  key={status}
+                                  type="button"
+                                  onClick={() => void handleOutcomeChange(record, status)}
+                                  className={`px-2 py-1 font-mono text-[10px] uppercase border ${
+                                    (record.outcome ?? 'pending') === status
+                                      ? status === 'retained'
+                                        ? 'border-[#059669] bg-[#059669] text-white'
+                                        : status === 'churned'
+                                          ? 'border-[#BE123C] bg-[#BE123C] text-white'
+                                          : 'border-[#09090B] bg-[#09090B] text-white'
+                                      : 'border-zinc-300 bg-white text-zinc-700'
+                                  }`}
+                                >
+                                  {status}
+                                </button>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="text-xs text-zinc-600">{new Date(record.timestamp).toLocaleString()}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               ) : (
                 <div className="p-6 text-sm text-zinc-600">No campaign decisions have been logged yet.</div>

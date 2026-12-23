@@ -4,7 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/campaigns/{docId} {
       allow read: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         && request.auth.uid == uid
         && request.resource.data.keys().hasAll([
           'customer_id',
@@ -14,7 +14,22 @@ service cloud.firestore {
         && request.resource.data.customer_id is string
         && request.resource.data.decision in ['approved', 'dismissed']
         && request.resource.data.offer_name is string;
+      allow update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.customer_id == resource.data.customer_id
+        && request.resource.data.offer_name == resource.data.offer_name
+        && request.resource.data.decision == resource.data.decision
+        && request.resource.data.outcome in ['pending', 'retained', 'churned']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'outcome',
+          'outcome_updated_at'
+        ]);
       allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid}/settings/{docId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid;
     }
 
     match /users/{uid}/sources/{sourceId} {

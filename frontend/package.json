@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "check:parity": "node scripts/checkParity.mjs",
+    "check:policy": "node scripts/checkPolicy.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

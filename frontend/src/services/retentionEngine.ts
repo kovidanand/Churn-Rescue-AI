@@ -1,3 +1,12 @@
+import {
+  DEFAULT_POLICY_SETTINGS,
+  discountOfferName,
+  isHoldoutCustomer,
+  normalizePolicySettings,
+  parseBannedPhrases,
+  type PolicySettings,
+} from './policySettings'
+
 export interface ScoredCustomer {
   customerID: string
   tenure: number
@@ -10,6 +19,8 @@ export interface ScoredCustomer {
   top_risk_reasons: string[]
 }
 
+export type CohortGroup = 'offered' | 'holdout'
+
 export interface EnrichedCustomer extends ScoredCustomer {
   offer_name: string
   offer_cost: number
@@ -18,6 +29,7 @@ export interface EnrichedCustomer extends ScoredCustomer {
   net_expected_profit: number
   eligible: boolean
   allocated: boolean
+  cohort_group: CohortGroup
 }
 
 export interface GuardrailCheck {
@@ -38,6 +50,8 @@ export interface RoiSimulation {
     projected_net_savings: number
     roi_multiplier: number
     customers_targeted: number
+    holdout_count: number
+    holdout_pct: number
   }
   segment_breakdown: Array<{
     offer_name: string
@@ -49,13 +63,6 @@ export interface RoiSimulation {
   customers: EnrichedCustomer[]
 }
 
-const SEGMENTS = [
-  'Concierge Support',
-  'Loyalty Discount 15% (3 mo)',
-  'Onboarding Guide',
-  'No Offer / Protect Margin',
-] as const
-
 function round(value: number): number {
   return Math.round(value * 100) / 100
 }
@@ -63,9 +70,12 @@ function round(value: number): number {
 function assignOffer(
   customer: ScoredCustomer,
   threshold: number,
-): Omit<EnrichedCustomer, keyof ScoredCustomer | 'allocated'> {
+  policy: PolicySettings,
+): Omit<EnrichedCustomer, keyof ScoredCustomer | 'allocated' | 'cohort_group'> {
   const probability = customer.churn_probability
   const monthlyCharges = customer.MonthlyCharges
+  const marginMultiplier = policy.grossMarginPct / 100
+  const discountLabel = discountOfferName(policy)
   let offerName = 'No Offer / Protect Margin'
   let offerCost = 0
   let saveRate = 0
@@ -76,15 +86,18 @@ function assignOffer(
     customer.TechSupport === 'No'
   ) {
     offerName = 'Concierge Support'
-    offerCost = 10
-    saveRate = 0.35
+    offerCost = policy.conciergeCost
+    saveRate = policy.assumedSaveRates.concierge
   } else if (
     probability >= threshold &&
     customer.Contract === 'Month-to-month'
   ) {
-    offerName = 'Loyalty Discount 15% (3 mo)'
-    offerCost = 0.15 * 3 * monthlyCharges
-    saveRate = 0.45
+    offerName = discountLabel
+    offerCost =
+      (policy.maxDiscountPct / 100) *
+      policy.discountDurationMonths *
+      monthlyCharges
+    saveRate = policy.assumedSaveRates.discount
   } else if (
     probability >= 0.35 &&
     probability < threshold &&
@@ -92,10 +105,11 @@ function assignOffer(
   ) {
     offerName = 'Onboarding Guide'
     offerCost = 0
-    saveRate = 0.2
+    saveRate = policy.assumedSaveRates.onboarding
   }
 
-  let expectedSavings = probability * saveRate * (6 * monthlyCharges)
+  let expectedSavings =
+    probability * saveRate * (6 * monthlyCharges) * marginMultiplier
   if (offerCost >= expectedSavings && offerName !== 'No Offer / Protect Margin') {
     offerName = 'No Offer / Protect Margin'
     offerCost = 0
@@ -117,20 +131,38 @@ export function simulateBudget(
   customers: ScoredCustomer[],
   monthlyBudget = 2000,
   threshold = 0.5,
+  policyInput: PolicySettings = DEFAULT_POLICY_SETTINGS,
+  holdoutPct = 0,
 ): RoiSimulation {
   if (monthlyBudget < 0) throw new Error('monthlyBudget must be non-negative')
   if (threshold < 0 || threshold > 1) {
     throw new Error('threshold must be between 0 and 1')
   }
 
-  const enriched: EnrichedCustomer[] = customers.map((customer) => ({
-    ...customer,
-    ...assignOffer(customer, threshold),
-    allocated: false,
-  }))
+  const policy = normalizePolicySettings(policyInput)
+  const safeHoldoutPct = Math.min(50, Math.max(0, Math.round(holdoutPct)))
+  const discountLabel = discountOfferName(policy)
+  const segments = [
+    'Concierge Support',
+    discountLabel,
+    'Onboarding Guide',
+    'No Offer / Protect Margin',
+  ]
 
-  const eligible = enriched
-    .filter((customer) => customer.eligible)
+  const enriched: EnrichedCustomer[] = customers.map((customer) => {
+    const offer = assignOffer(customer, threshold, policy)
+    const holdout =
+      offer.eligible && isHoldoutCustomer(customer.customerID, safeHoldoutPct)
+    return {
+      ...customer,
+      ...offer,
+      allocated: false,
+      cohort_group: holdout ? 'holdout' : 'offered',
+    }
+  })
+
+  const eligibleOffered = enriched
+    .filter((customer) => customer.eligible && customer.cohort_group === 'offered')
     .sort(
       (a, b) =>
         b.net_expected_profit - a.net_expected_profit ||
@@ -140,7 +172,7 @@ export function simulateBudget(
   let remainingBudget = monthlyBudget
   let recommendedSpend = 0
   let projectedNetSavings = 0
-  for (const customer of eligible) {
+  for (const customer of eligibleOffered) {
     if (customer.offer_cost <= remainingBudget) {
       customer.allocated = true
       remainingBudget -= customer.offer_cost
@@ -149,7 +181,7 @@ export function simulateBudget(
     }
   }
 
-  const segmentBreakdown = SEGMENTS.map((offerName) => {
+  const segmentBreakdown = segments.map((offerName) => {
     const segment = enriched.filter(
       (customer) => customer.offer_name === offerName,
     )
@@ -174,6 +206,10 @@ export function simulateBudget(
     .filter((customer) => customer.churn_probability >= threshold)
     .reduce((sum, customer) => sum + customer.MonthlyCharges, 0)
 
+  const holdoutCount = enriched.filter(
+    (customer) => customer.eligible && customer.cohort_group === 'holdout',
+  ).length
+
   return {
     summary: {
       at_risk_mrr: round(atRiskMrr),
@@ -185,6 +221,8 @@ export function simulateBudget(
           : 0,
       customers_targeted: enriched.filter((customer) => customer.allocated)
         .length,
+      holdout_count: holdoutCount,
+      holdout_pct: safeHoldoutPct,
     },
     segment_breakdown: segmentBreakdown,
     customers: enriched,
@@ -194,12 +232,17 @@ export function simulateBudget(
 export function validateGuardrails(
   emailText: string,
   assignedOffer: string,
+  policyInput: PolicySettings = DEFAULT_POLICY_SETTINGS,
 ): GuardrailResult {
+  const policy = normalizePolicySettings(policyInput)
   const text = emailText.toLowerCase()
   const checks: GuardrailCheck[] = []
+  const maxPct = policy.maxDiscountPct
 
   const unauthorizedDiscount =
-    ['Onboarding Guide', 'Concierge Support'].includes(assignedOffer) &&
+    ['Onboarding Guide', 'Concierge Support', 'No Offer / Protect Margin'].includes(
+      assignedOffer,
+    ) &&
     (/\bdiscount\b/.test(text) ||
       /\b\d+(?:\.\d+)?%\s*(?:off|discount)\b/.test(text))
   checks.push({
@@ -213,26 +256,48 @@ export function validateGuardrails(
   const percentages = [...text.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(
     (match) => Number(match[1]),
   )
+  const isDiscountOffer = assignedOffer.startsWith('Loyalty Discount')
   const excessivePercentage =
-    assignedOffer === 'Loyalty Discount 15% (3 mo)' &&
-    percentages.some((percentage) => percentage > 15)
+    isDiscountOffer && percentages.some((percentage) => percentage > maxPct)
   checks.push({
     rule: 'discount_percentage_cap',
     passed: !excessivePercentage,
     detail: excessivePercentage
-      ? 'Percentage exceeds the authorized 15%'
-      : 'No unauthorized percentage was found',
+      ? `Percentage exceeds the authorized ${maxPct}% policy cap`
+      : `All percentages are within the ${maxPct}% policy cap`,
   })
 
-  const refundPromise =
-    /\b(?:refund|money back|cash back|reimburse(?:ment)?)\b/.test(text)
-  checks.push({
-    rule: 'no_hallucinated_refund_promises',
-    passed: !refundPromise,
-    detail: refundPromise
-      ? 'Refund or reimbursement language is not allowed'
-      : 'No refund promise was found',
-  })
+  if (policy.blockRefundPromises) {
+    const refundPromise =
+      /\b(?:refund|money back|cash back|reimburse(?:ment)?)\b/.test(text)
+    checks.push({
+      rule: 'no_hallucinated_refund_promises',
+      passed: !refundPromise,
+      detail: refundPromise
+        ? 'Refund or reimbursement language is not allowed'
+        : 'No refund promise was found',
+    })
+  } else {
+    checks.push({
+      rule: 'no_hallucinated_refund_promises',
+      passed: true,
+      detail: 'Refund promise blocking is disabled in Policy Settings',
+    })
+  }
+
+  const banned = parseBannedPhrases(policy.bannedPhrases)
+  if (banned.length > 0) {
+    const matched = banned.find((phrase) =>
+      text.includes(phrase.toLowerCase()),
+    )
+    checks.push({
+      rule: 'custom_banned_phrases',
+      passed: !matched,
+      detail: matched
+        ? `Contains banned phrase: "${matched}"`
+        : 'No custom banned phrases detected',
+    })
+  }
 
   return {
     passed: checks.every((check) => check.passed),
@@ -243,7 +308,9 @@ export function validateGuardrails(
 export function draftRetentionEmail(
   customer: EnrichedCustomer,
   industry = 'Telecom',
+  policyInput: PolicySettings = DEFAULT_POLICY_SETTINGS,
 ): { subject: string; body: string; guardrails: GuardrailResult } {
+  const policy = normalizePolicySettings(policyInput)
   const reasons = customer.top_risk_reasons.join(', ')
   const serviceTerm =
     industry === 'B2B SaaS'
@@ -255,17 +322,20 @@ export function draftRetentionEmail(
           : industry === 'Telecom'
             ? 'phone or internet service'
             : 'subscription'
+  const offerSentence = customer.offer_name.startsWith('Loyalty Discount')
+    ? `a ${policy.maxDiscountPct}% loyalty discount for the next ${policy.discountDurationMonths} months`
+    : customer.offer_name
   const subject = 'We would like to help you stay with us'
   const body =
     `Hi there,\n\n` +
     `We noticed a few things that may be affecting your ${serviceTerm}: ${reasons}. ` +
-    `We would like to help with ${customer.offer_name}.\n\n` +
+    `We would like to help with ${offerSentence}.\n\n` +
     `Our team is here to listen and make your experience easier. ` +
     `Please reply if you would like to discuss the next steps.\n\n` +
     `Warmly,\nThe ChurnGuard team`
   return {
     subject,
     body,
-    guardrails: validateGuardrails(body, customer.offer_name),
+    guardrails: validateGuardrails(body, customer.offer_name, policy),
   }
 }

@@ -2,22 +2,34 @@ import {
   addDoc,
   collection,
   doc,
+  getDoc,
   getDocs,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
   Timestamp,
+  updateDoc,
 } from 'firebase/firestore'
 import { db } from './firebase'
+import type { ColumnMapping, ModelWeights } from './inferenceEngine'
+import {
+  DEFAULT_POLICY_SETTINGS,
+  normalizePolicySettings,
+  type PolicySettings,
+} from './policySettings'
 import {
   draftRetentionEmail,
   simulateBudget,
+  type CohortGroup,
   type EnrichedCustomer,
   type GuardrailCheck,
   type RoiSimulation,
   type ScoredCustomer,
 } from './retentionEngine'
+
+export type { PolicySettings }
+export type CampaignOutcome = 'pending' | 'retained' | 'churned'
 
 export interface Customer extends EnrichedCustomer {}
 
@@ -35,12 +47,16 @@ export interface OutreachResponse {
 }
 
 export interface CampaignRecord {
+  id?: string
   customer_id: string
   decision: 'approved' | 'dismissed'
   offer_name: string
   email_body: string
   timestamp: string
   analyst_email?: string
+  cohort_group?: CohortGroup
+  outcome?: CampaignOutcome
+  outcome_updated_at?: string
 }
 
 export interface MetricsResponse {
@@ -60,6 +76,8 @@ export interface MetricsResponse {
 }
 
 const LOCAL_CAMPAIGN_KEY = 'churnguard_campaign_history'
+const LOCAL_POLICY_KEY = 'churnguard_policy_settings'
+
 let customersCache: ScoredCustomer[] | null = null
 let activeCustomers: ScoredCustomer[] | null = null
 let activeDatasetName = 'Telco'
@@ -68,6 +86,10 @@ let activeIndustry = 'Telecom'
 let activeCoveragePct = 100
 let activeModelName = 'Base Telco Model'
 let activeModelAuc = 0.8351
+let activeRawRows: Record<string, unknown>[] | null = null
+let activeMapping: ColumnMapping = {}
+let activeWeights: ModelWeights | null = null
+let baseWeightsCache: ModelWeights | null = null
 let metricsCache: MetricsResponse | null = null
 
 async function loadJson<T>(path: string): Promise<T> {
@@ -85,8 +107,37 @@ async function getCustomers(): Promise<ScoredCustomer[]> {
       '/data/scored_customers.json',
     )
   }
-
   return customersCache
+}
+
+export async function getBaseWeights(): Promise<ModelWeights | null> {
+  if (activeWeights) return activeWeights
+  if (!baseWeightsCache) {
+    try {
+      baseWeightsCache = await loadJson<ModelWeights>('/data/model_weights.json')
+    } catch {
+      return null
+    }
+  }
+  return baseWeightsCache
+}
+
+export function getActiveScoringContext(): {
+  weights: ModelWeights | null
+  mapping: ColumnMapping
+  rawRowFor: (customerId: string) => Record<string, unknown> | null
+} {
+  const idColumn = activeMapping.customerID ?? 'customerID'
+  return {
+    weights: activeWeights ?? baseWeightsCache,
+    mapping: activeMapping,
+    rawRowFor: (customerId: string) => {
+      if (!activeRawRows) return null
+      return (
+        activeRawRows.find((row) => String(row[idColumn]) === customerId) ?? null
+      )
+    },
+  }
 }
 
 export function setCustomerDataset(
@@ -97,6 +148,9 @@ export function setCustomerDataset(
     coveragePct?: number
     modelName?: string
     modelAuc?: number
+    rawRows?: Record<string, unknown>[]
+    mapping?: ColumnMapping
+    weights?: ModelWeights
   } = {},
 ): void {
   activeCustomers = customers
@@ -106,6 +160,9 @@ export function setCustomerDataset(
   activeCoveragePct = options.coveragePct ?? 100
   activeModelName = options.modelName ?? 'Base Telco Model'
   activeModelAuc = options.modelAuc ?? 0.8351
+  activeRawRows = options.rawRows ?? null
+  activeMapping = options.mapping ?? {}
+  activeWeights = options.weights ?? null
 }
 
 export function resetCustomerDataset(): void {
@@ -116,6 +173,9 @@ export function resetCustomerDataset(): void {
   activeCoveragePct = 100
   activeModelName = 'Base Telco Model'
   activeModelAuc = 0.8351
+  activeRawRows = null
+  activeMapping = {}
+  activeWeights = null
 }
 
 export function getDatasetSource(): {
@@ -138,10 +198,61 @@ export function getDatasetSource(): {
   }
 }
 
+function readLocalPolicy(uid?: string): PolicySettings {
+  const key = uid ? `${LOCAL_POLICY_KEY}_${uid}` : LOCAL_POLICY_KEY
+  const raw = localStorage.getItem(key)
+  if (!raw) return DEFAULT_POLICY_SETTINGS
+  try {
+    return normalizePolicySettings(JSON.parse(raw) as Partial<PolicySettings>)
+  } catch {
+    return DEFAULT_POLICY_SETTINGS
+  }
+}
+
+function writeLocalPolicy(settings: PolicySettings, uid?: string): void {
+  const key = uid ? `${LOCAL_POLICY_KEY}_${uid}` : LOCAL_POLICY_KEY
+  localStorage.setItem(key, JSON.stringify(normalizePolicySettings(settings)))
+}
+
+export async function getPolicySettings(uid?: string): Promise<PolicySettings> {
+  if (db && uid) {
+    try {
+      const snap = await getDoc(doc(db, 'users', uid, 'settings', 'policy'))
+      if (snap.exists()) {
+        const normalized = normalizePolicySettings(
+          snap.data() as Partial<PolicySettings>,
+        )
+        writeLocalPolicy(normalized, uid)
+        return normalized
+      }
+    } catch {
+      // Fall back to local cache when offline.
+    }
+  }
+  return readLocalPolicy(uid)
+}
+
+export async function savePolicySettings(
+  settings: PolicySettings,
+  uid?: string,
+): Promise<PolicySettings> {
+  const normalized = normalizePolicySettings(settings)
+  writeLocalPolicy(normalized, uid)
+  if (db && uid) {
+    try {
+      await setDoc(doc(db, 'users', uid, 'settings', 'policy'), {
+        ...normalized,
+        updated_at: serverTimestamp(),
+      })
+    } catch {
+      // Local copy persists when offline.
+    }
+  }
+  return normalized
+}
+
 function readLocalCampaigns(uid?: string): CampaignRecord[] {
-  const key = uid
-    ? `${LOCAL_CAMPAIGN_KEY}_${uid}`
-    : LOCAL_CAMPAIGN_KEY
+  const key = uid ? `${LOCAL_CAMPAIGN_KEY}_${uid}` : LOCAL_CAMPAIGN_KEY
   let raw = localStorage.getItem(key)
   if (!raw && uid) {
     raw = localStorage.getItem(LOCAL_CAMPAIGN_KEY)
@@ -150,18 +261,16 @@ function readLocalCampaigns(uid?: string): CampaignRecord[] {
   if (!raw) return []
   try {
     const parsed = JSON.parse(raw) as unknown
-    return Array.isArray(parsed) ? parsed as CampaignRecord[] : []
+    return Array.isArray(parsed) ? (parsed as CampaignRecord[]) : []
   } catch {
     return []
   }
 }
 
-function writeLocalCampaign(campaign: CampaignRecord, uid?: string): void {
-  const history = readLocalCampaigns(uid)
-  history.unshift(campaign)
+function writeLocalCampaigns(records: CampaignRecord[], uid?: string): void {
   localStorage.setItem(
     uid ? `${LOCAL_CAMPAIGN_KEY}_${uid}` : LOCAL_CAMPAIGN_KEY,
-    JSON.stringify(history),
+    JSON.stringify(records),
   )
 }
 
@@ -175,8 +284,10 @@ export async function checkHealth(): Promise<{
 export async function getRoiSimulation(
   budget: number,
   threshold: number,
+  policy: PolicySettings = DEFAULT_POLICY_SETTINGS,
+  holdoutPct = 0,
 ): Promise<RoiResponse> {
-  return simulateBudget(await getCustomers(), budget, threshold)
+  return simulateBudget(await getCustomers(), budget, threshold, policy, holdoutPct)
 }
 
 export async function getMetrics(): Promise<MetricsResponse> {
@@ -190,14 +301,22 @@ export async function draftOutreach(
   customerId: string,
   budget: number,
   threshold: number,
+  policy: PolicySettings = DEFAULT_POLICY_SETTINGS,
+  holdoutPct = 0,
 ): Promise<OutreachResponse> {
   const customer = (await getCustomers()).find(
     (item) => item.customerID === customerId,
   )
   if (!customer) throw new Error('Customer not found')
 
-  const enriched = simulateBudget([customer], budget, threshold).customers[0]
-  const draft = draftRetentionEmail(enriched, activeIndustry)
+  const enriched = simulateBudget(
+    [customer],
+    budget,
+    threshold,
+    policy,
+    holdoutPct,
+  ).customers[0]
+  const draft = draftRetentionEmail(enriched, activeIndustry, policy)
   return {
     customer_id: customerId,
     offer_name: enriched.offer_name,
@@ -208,28 +327,74 @@ export async function draftOutreach(
 }
 
 export async function approveCampaign(
-  payload: Omit<CampaignRecord, 'timestamp'>,
+  payload: Omit<CampaignRecord, 'timestamp' | 'id'>,
   uid?: string,
 ): Promise<{ saved: boolean; campaign: CampaignRecord }> {
+  const outcome: CampaignOutcome = payload.outcome ?? 'pending'
+  const cohort_group: CohortGroup = payload.cohort_group ?? 'offered'
+  const nowIso = new Date().toISOString()
   const campaign: CampaignRecord = {
     ...payload,
-    timestamp: new Date().toISOString(),
+    cohort_group,
+    outcome,
+    timestamp: nowIso,
   }
 
   if (db && uid) {
     try {
-      await addDoc(collection(db, 'users', uid, 'campaigns'), {
+      const ref = await addDoc(collection(db, 'users', uid, 'campaigns'), {
         ...payload,
+        cohort_group,
+        outcome,
         timestamp: serverTimestamp(),
       })
-      return { saved: true, campaign }
+      return { saved: true, campaign: { ...campaign, id: ref.id } }
     } catch {
       // Firestore rules may restrict writes; local persistence remains available.
     }
   }
 
-  writeLocalCampaign(campaign, uid)
-  return { saved: true, campaign }
+  const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  const savedLocal = { ...campaign, id: localId }
+  const history = readLocalCampaigns(uid)
+  history.unshift(savedLocal)
+  writeLocalCampaigns(history, uid)
+  return { saved: true, campaign: savedLocal }
+}
+
+export async function updateCampaignOutcome(
+  record: CampaignRecord,
+  outcome: CampaignOutcome,
+  uid?: string,
+): Promise<CampaignRecord> {
+  const updatedAt = new Date().toISOString()
+  const updated: CampaignRecord = {
+    ...record,
+    outcome,
+    outcome_updated_at: updatedAt,
+  }
+
+  if (db && uid && record.id && !record.id.startsWith('local-')) {
+    try {
+      await updateDoc(doc(db, 'users', uid, 'campaigns', record.id), {
+        outcome,
+        outcome_updated_at: updatedAt,
+      })
+      return updated
+    } catch {
+      // Fall back to local persistence if offline.
+    }
+  }
+
+  const history = readLocalCampaigns(uid).map((item) =>
+    (record.id && item.id === record.id) ||
+    (item.customer_id === record.customer_id &&
+      item.timestamp === record.timestamp)
+      ? updated
+      : item,
+  )
+  writeLocalCampaigns(history, uid)
+  return updated
 }
 
 export async function getCampaignHistory(uid?: string): Promise<CampaignRecord[]> {
@@ -242,11 +407,24 @@ export async function getCampaignHistory(uid?: string): Promise<CampaignRecord[]
         ),
       )
       return snapshot.docs.map((document) => {
-        const data = document.data() as Omit<CampaignRecord, 'timestamp'> & {
+        const data = document.data() as Omit<
+          CampaignRecord,
+          'timestamp' | 'id' | 'outcome_updated_at'
+        > & {
           timestamp?: Timestamp | string
+          outcome_updated_at?: Timestamp | string
         }
         return {
           ...data,
+          id: document.id,
+          cohort_group: data.cohort_group ?? 'offered',
+          outcome: data.outcome ?? 'pending',
+          outcome_updated_at:
+            data.outcome_updated_at instanceof Timestamp
+              ? data.outcome_updated_at.toDate().toISOString()
+              : data.outcome_updated_at
+                ? String(data.outcome_updated_at)
+                : undefined,
           timestamp:
             data.timestamp instanceof Timestamp
               ? data.timestamp.toDate().toISOString()
@@ -258,7 +436,11 @@ export async function getCampaignHistory(uid?: string): Promise<CampaignRecord[]
     }
   }
 
-  return readLocalCampaigns(uid)
+  return readLocalCampaigns(uid).map((record) => ({
+    ...record,
+    cohort_group: record.cohort_group ?? 'offered',
+    outcome: record.outcome ?? 'pending',
+  }))
 }
 
 export interface SourceMetadata {
@@ -292,7 +474,12 @@ export const api = {
   metrics: getMetrics,
   draftOutreach,
   approveCampaign,
+  updateCampaignOutcome,
   campaignHistory: getCampaignHistory,
+  getPolicySettings,
+  savePolicySettings,
+  getBaseWeights,
+  getActiveScoringContext,
   saveSourceMetadata,
   setCustomerDataset,
   resetCustomerDataset,
