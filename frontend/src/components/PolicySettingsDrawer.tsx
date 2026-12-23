@@ -84,6 +84,29 @@ function PolicySettingsBody({
         </header>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
+          <div className="border border-zinc-200 bg-white p-4">
+            <label htmlFor="policy-workspace-name" className="block text-sm font-medium text-[#09090B]">
+              Workspace / Company Name
+              <input
+                id="policy-workspace-name"
+                type="text"
+                maxLength={60}
+                value={draft.workspaceName}
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    workspaceName: event.target.value,
+                  }))
+                }
+                placeholder="e.g. Acme SaaS"
+                className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
+              />
+            </label>
+            <p className="mt-1.5 text-[11px] text-zinc-600">
+              Shown in your Account menu and printable Executive Brief header.
+            </p>
+          </div>
+
           <div className="border border-[#09090B] bg-white p-4">
             <label htmlFor="policy-max-discount" className="flex items-center justify-between text-sm font-medium text-[#09090B]">
               <span>Max Discount Cap (%)</span>

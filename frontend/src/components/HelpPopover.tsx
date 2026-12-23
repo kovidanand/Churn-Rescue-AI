@@ -33,7 +33,7 @@ export function HelpPopover({
   }, [open])
 
   return (
-    <span ref={root} className="relative inline-flex">
+    <span ref={root} className="relative inline-flex items-center align-middle">
       <button
         ref={trigger}
         type="button"
@@ -41,15 +41,15 @@ export function HelpPopover({
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center text-zinc-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B]"
+        className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-200/70 hover:text-[#09090B]"
       >
-        <CircleHelp size={15} />
+        <CircleHelp size={13} aria-hidden="true" />
       </button>
       {open && (
         <span
           id={id}
           role="tooltip"
-          className="absolute left-1/2 top-10 z-30 w-64 -translate-x-1/2 border border-[#09090B] bg-white p-3 text-left text-xs leading-5 text-zinc-700 shadow-lg"
+          className="absolute left-1/2 top-7 z-40 w-64 -translate-x-1/2 rounded-md border border-zinc-200 bg-white p-3 text-left text-xs font-normal leading-5 text-zinc-700 shadow-lg"
         >
           {text}
         </span>

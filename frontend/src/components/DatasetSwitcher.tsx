@@ -41,7 +41,7 @@ export function DatasetSwitcher({
   }
 
   return (
-    <div ref={root} className="relative">
+    <div ref={root} className="relative shrink-0">
       <button
         ref={trigger}
         type="button"
@@ -49,15 +49,23 @@ export function DatasetSwitcher({
         aria-expanded={open}
         aria-label={`Switch dataset, currently ${activeName} with ${activeRows.toLocaleString()} rows`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 max-w-[155px] items-center gap-1.5 border border-[#09090B] bg-white px-2.5 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B] sm:max-w-none sm:gap-2 sm:px-3"
+        className="inline-flex h-9 max-w-[165px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-zinc-200 bg-white px-2.5 text-xs font-medium text-[#09090B] hover:border-zinc-300 hover:bg-zinc-50 sm:max-w-none sm:px-3"
       >
-        <span className="truncate">{activeName} · {activeRows.toLocaleString()}</span> <ChevronDown size={13} className="shrink-0" aria-hidden="true" />
+        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" aria-hidden="true" />
+        <span className="truncate">{activeName}</span>
+        <span className="font-mono text-[11px] tabular-nums text-zinc-600">
+          · {activeRows.toLocaleString()}
+        </span>
+        <ChevronDown size={13} className="shrink-0 text-zinc-500" aria-hidden="true" />
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-12 z-40 w-64 border border-[#09090B] bg-white p-2 shadow-xl"
+          className="absolute left-0 top-11 z-40 w-60 rounded-lg border border-zinc-200 bg-white p-1.5 shadow-lg md:left-0"
         >
+          <p className="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+            Datasets
+          </p>
           {([
             ['telco', 'Telco', '7,032'],
             ['saas', 'B2B SaaS', '50'],
@@ -67,17 +75,18 @@ export function DatasetSwitcher({
               key={choice}
               role="menuitem"
               onClick={() => choose(choice)}
-              className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-[#09090B]"
+              className="flex min-h-10 w-full items-center justify-between rounded-md px-2.5 text-left text-sm text-[#09090B] hover:bg-zinc-100"
             >
-              {label} <span className="font-mono text-xs text-zinc-600">{count}</span>
+              <span>{label}</span>
+              <span className="font-mono text-xs tabular-nums text-zinc-600">{count}</span>
             </button>
           ))}
           <button
             role="menuitem"
             onClick={() => choose('connect')}
-            className="mt-1 flex min-h-11 w-full items-center gap-2 border-t border-zinc-200 px-3 pt-3 text-left text-sm font-semibold hover:bg-zinc-100"
+            className="mt-1 flex min-h-10 w-full items-center gap-2 border-t border-zinc-200 px-2.5 pt-2 text-left text-sm font-medium text-[#09090B] hover:bg-zinc-100"
           >
-            <Database size={15} /> + Connect Data
+            <Database size={14} aria-hidden="true" /> Connect Data…
           </button>
         </div>
       )}

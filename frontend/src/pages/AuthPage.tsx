@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AppFooter } from '../components/AppFooter'
 import { BrandLogo } from '../components/BrandLogo'
 import { useAuth } from '../context/authUtils'
 
@@ -75,7 +76,8 @@ export function AuthPage({ mode }: AuthPageProps) {
   }
 
   return (
-    <main id="main-content" className="grid min-h-screen bg-[#F7F7F5] lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="flex min-h-screen flex-col bg-[#F7F7F5]">
+      <main id="main-content" className="grid flex-1 lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="hidden flex-col justify-between bg-[#0F172A] p-12 text-white lg:flex">
         <BrandLogo className="[&>span]:!text-white [&>span>span]:!text-[#10B981]" />
         <div className="max-w-lg">
@@ -167,6 +169,8 @@ export function AuthPage({ mode }: AuthPageProps) {
           </p>
         </div>
       </section>
-    </main>
+      </main>
+      <AppFooter compact />
+    </div>
   )
 }

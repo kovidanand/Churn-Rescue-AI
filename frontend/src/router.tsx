@@ -3,6 +3,7 @@ import { DashboardShell } from './components/DashboardShell'
 import { useAuth } from './context/authUtils'
 import { AuthPage } from './pages/AuthPage'
 import { LandingPage } from './pages/LandingPage'
+import { NotFoundPage } from './pages/NotFoundPage'
 
 function ProtectedDashboard() {
   const { user, loading } = useAuth()
@@ -44,7 +45,7 @@ export function AppRouter() {
       <Route path="/signin" element={<PublicAuth mode="signin" />} />
       <Route path="/signup" element={<PublicAuth mode="signup" />} />
       <Route path="/app" element={<ProtectedDashboard />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )
 }

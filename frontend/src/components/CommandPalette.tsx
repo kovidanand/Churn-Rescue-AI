@@ -8,6 +8,8 @@ export type CommandAction =
   | 'connect'
   | 'policy-settings'
   | 'executive-brief'
+  | 'shortcuts'
+  | 'security'
   | 'telco'
   | 'saas'
   | 'fintech'
@@ -23,6 +25,8 @@ const commands: Array<{ id: CommandAction; label: string; hint: string }> = [
   { id: 'connect', label: 'Connect Data', hint: 'Workspace' },
   { id: 'policy-settings', label: 'Policy Settings', hint: 'Guardrails' },
   { id: 'executive-brief', label: 'Executive Brief', hint: 'Print / PDF' },
+  { id: 'shortcuts', label: 'Keyboard Shortcuts', hint: 'Help' },
+  { id: 'security', label: 'Security & Privacy', hint: 'Trust' },
   { id: 'telco', label: 'Switch to Telco', hint: 'Dataset' },
   { id: 'saas', label: 'Switch to B2B SaaS', hint: 'Dataset' },
   { id: 'fintech', label: 'Switch to Fintech', hint: 'Dataset' },

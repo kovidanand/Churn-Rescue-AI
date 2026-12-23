@@ -1,4 +1,5 @@
 export interface PolicySettings {
+  workspaceName: string
   maxDiscountPct: number
   discountDurationMonths: number
   conciergeCost: number
@@ -13,6 +14,7 @@ export interface PolicySettings {
 }
 
 export const DEFAULT_POLICY_SETTINGS: PolicySettings = {
+  workspaceName: '',
   maxDiscountPct: 15,
   discountDurationMonths: 3,
   conciergeCost: 10,
@@ -36,6 +38,10 @@ export function normalizePolicySettings(
 ): PolicySettings {
   const rates = input?.assumedSaveRates
   return {
+    workspaceName:
+      typeof input?.workspaceName === 'string'
+        ? input.workspaceName.trim().slice(0, 60)
+        : DEFAULT_POLICY_SETTINGS.workspaceName,
     maxDiscountPct: Math.round(
       clamp(
         input?.maxDiscountPct ?? DEFAULT_POLICY_SETTINGS.maxDiscountPct,

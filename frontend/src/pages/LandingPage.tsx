@@ -1,6 +1,7 @@
-import { ArrowRight, Check, Code2 } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { AppFooter } from '../components/AppFooter'
 import { BrandLogo } from '../components/BrandLogo'
 import { useAuth } from '../context/authUtils'
 
@@ -164,16 +165,9 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="mx-auto mt-5 max-w-[1440px] border-t border-[#18181B] px-5 py-7 lg:px-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <BrandLogo />
-          <div className="flex flex-wrap gap-6 text-sm font-medium">
-            <Link to="/signin" className="hover:underline">Sign In</Link>
-            <Link to="/signup" className="hover:underline">Create Account</Link>
-            <a href="https://github.com/kovidanand/Churn-Rescue-AI" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline"><Code2 size={15} />GitHub</a>
-          </div>
-        </div>
-      </footer>
+      <div className="mt-8">
+        <AppFooter />
+      </div>
     </div>
   )
 }

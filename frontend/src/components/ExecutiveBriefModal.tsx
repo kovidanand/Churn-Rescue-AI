@@ -111,7 +111,12 @@ function ExecutiveBriefContent({
           <header className="flex flex-col justify-between gap-4 border-b-2 border-[#09090B] pb-5 sm:flex-row sm:items-end">
             <div>
               <BrandLogo />
-              <h1 className="mt-3 text-2xl font-bold tracking-tight">
+              {policy.workspaceName && (
+                <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#059669]">
+                  {policy.workspaceName}
+                </p>
+              )}
+              <h1 className="mt-2 text-2xl font-bold tracking-tight">
                 Retention ROI & Policy Brief
               </h1>
             </div>
