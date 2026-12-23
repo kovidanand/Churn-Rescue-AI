@@ -1,7 +1,4 @@
-import type {
-  ColumnMapping,
-  ModelWeights,
-} from './inferenceEngine'
+import type { ColumnMapping, ModelWeights } from './inferenceEngine'
 
 export interface ReliabilityBin {
   bin_label: string
@@ -10,16 +7,33 @@ export interface ReliabilityBin {
   count: number
 }
 
+export interface BaselineComparison {
+  name: string
+  roc_auc: number
+  pr_auc: number
+  brier_score: number
+  log_loss: number
+  ece: number
+  top_decile_lift: number
+  f1: number
+}
+
 export interface TrainingMetrics {
   roc_auc: number
   pr_auc: number
   brier_score: number
+  log_loss: number
+  ece: number
   top_decile_lift: number
+  f1: number
   precision: number
   recall: number
   sample_size: number
   positive_rate: number
+  split_type: 'stratified_cv' | 'time_ordered_holdout'
+  best_l2: number
   reliability_bins: ReliabilityBin[]
+  baselines: BaselineComparison[]
 }
 
 export interface TrainingResult {
@@ -32,12 +46,18 @@ export interface TrainingOptions {
   classBalancing?: boolean
   maxRows?: number
   topKCategories?: number
+  extraColumns?: string[]
+  dateColumn?: string
+  enableInteractions?: boolean
+  onProgress?: (pct: number, stage: string) => void
+  signal?: AbortSignal
 }
 
 const EXCLUDED_MAPPING_FIELDS = new Set([
   'customerID',
   'churn_probability',
   'churn_label',
+  'billing_issue',
 ])
 
 function parseLabel(value: unknown): 0 | 1 | null {
@@ -80,17 +100,15 @@ function stratifiedSplit<T>(
   }
   const positiveHoldout = Math.max(1, Math.floor(positives.length * 0.2))
   const negativeHoldout = Math.max(1, Math.floor(negatives.length * 0.2))
-  const holdout = [
-    ...positives.slice(0, positiveHoldout),
-    ...negatives.slice(0, negativeHoldout),
-  ]
-  const train = [
-    ...positives.slice(positiveHoldout),
-    ...negatives.slice(negativeHoldout),
-  ]
   return {
-    train: seededShuffle(train),
-    holdout: seededShuffle(holdout),
+    train: seededShuffle([
+      ...positives.slice(positiveHoldout),
+      ...negatives.slice(negativeHoldout),
+    ]),
+    holdout: seededShuffle([
+      ...positives.slice(0, positiveHoldout),
+      ...negatives.slice(0, negativeHoldout),
+    ]),
   }
 }
 
@@ -100,7 +118,8 @@ function sourceValue(
   feature: string,
 ): unknown {
   const sourceColumn = mapping[feature]
-  return sourceColumn && sourceColumn in row ? row[sourceColumn] : row[feature]
+  if (sourceColumn && sourceColumn in row) return row[sourceColumn]
+  return row[feature]
 }
 
 function numericRatio(
@@ -110,12 +129,9 @@ function numericRatio(
 ): number {
   const values = rows
     .map((row) => sourceValue(row, mapping, feature))
-    .filter((value) => value !== null && value !== undefined && String(value).trim())
+    .filter((v) => v !== null && v !== undefined && String(v).trim() !== '')
   if (!values.length) return 0
-  return (
-    values.filter((value) => Number.isFinite(Number(value))).length /
-    values.length
-  )
+  return values.filter((v) => Number.isFinite(Number(v))).length / values.length
 }
 
 function sigmoid(logit: number): number {
@@ -140,7 +156,7 @@ function rocAuc(labels: number[], probabilities: number[]): number {
     ) {
       end += 1
     }
-    const rank = ((index + 1) + end) / 2
+    const rank = (index + 1 + end) / 2
     for (let pairIndex = index; pairIndex < end; pairIndex += 1) {
       if (pairs[pairIndex].label === 1) {
         positiveRank += rank
@@ -183,6 +199,17 @@ function brierScore(labels: number[], probabilities: number[]): number {
   )
 }
 
+function logLoss(labels: number[], probabilities: number[]): number {
+  if (!labels.length) return 0
+  const eps = 1e-12
+  return (
+    -labels.reduce((sum, y, i) => {
+      const p = Math.min(1 - eps, Math.max(eps, probabilities[i]))
+      return sum + (y * Math.log(p) + (1 - y) * Math.log(1 - p))
+    }, 0) / labels.length
+  )
+}
+
 function topDecileLift(labels: number[], probabilities: number[]): number {
   if (!labels.length) return 1
   const baseRate = labels.reduce((sum, l) => sum + l, 0) / labels.length
@@ -213,18 +240,105 @@ function reliabilityBins(
     if (!matched.length) continue
     result.push({
       bin_label: `${Math.round(lo * 100)}–${Math.round(hi * 100)}%`,
-      mean_predicted:
-        matched.reduce((s, x) => s + x.p, 0) / matched.length,
-      actual_rate:
-        matched.reduce((s, x) => s + x.label, 0) / matched.length,
+      mean_predicted: matched.reduce((s, x) => s + x.p, 0) / matched.length,
+      actual_rate: matched.reduce((s, x) => s + x.label, 0) / matched.length,
       count: matched.length,
     })
   }
   return result
 }
 
-function awaitFrame(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0))
+function computeEce(bins: ReliabilityBin[], total: number): number {
+  if (!total) return 0
+  return bins.reduce(
+    (sum, b) => sum + (b.count / total) * Math.abs(b.mean_predicted - b.actual_rate),
+    0,
+  )
+}
+
+function f1AtThreshold(labels: number[], probs: number[], t = 0.5): number {
+  let tp = 0
+  let fp = 0
+  let fn = 0
+  for (let i = 0; i < labels.length; i += 1) {
+    const pred = probs[i] >= t ? 1 : 0
+    if (pred === 1 && labels[i] === 1) tp += 1
+    else if (pred === 1 && labels[i] === 0) fp += 1
+    else if (pred === 0 && labels[i] === 1) fn += 1
+  }
+  const prec = tp / Math.max(1, tp + fp)
+  const rec = tp / Math.max(1, tp + fn)
+  return (2 * prec * rec) / Math.max(1e-12, prec + rec)
+}
+
+function enrichRowWithInteractions(
+  row: Record<string, unknown>,
+  mapping: ColumnMapping,
+  enabled: boolean,
+): Record<string, unknown> {
+  if (!enabled) return row
+  const copy: Record<string, unknown> = { ...row }
+  const tenure = Number(sourceValue(row, mapping, 'tenure'))
+  const mrr = Number(sourceValue(row, mapping, 'MonthlyCharges'))
+  if (Number.isFinite(tenure) && Number.isFinite(mrr)) {
+    copy.revenue_per_tenure_month = mrr / Math.max(1, tenure)
+    copy.is_early_tenure_3m = tenure <= 3 ? 1 : 0
+  }
+  return copy
+}
+
+function fitLogistic(
+  X: number[][],
+  y: Array<0 | 1>,
+  l2: number,
+  classBalancing: boolean,
+  epochs = 260,
+): { intercept: number; coefficients: number[] } {
+  const numCols = X[0]?.length ?? 0
+  const coefficients = new Array<number>(numCols).fill(0)
+  let intercept = 0
+  const posCount = y.filter((label) => label === 1).length
+  const negCount = y.length - posCount
+  const posWeight = classBalancing ? y.length / Math.max(posCount * 2, 1) : 1
+  const negWeight = classBalancing ? y.length / Math.max(negCount * 2, 1) : 1
+
+  for (let epoch = 0; epoch < epochs; epoch += 1) {
+    const lr = 0.12 / (1 + epoch / 70)
+    const grad = new Array<number>(numCols).fill(0)
+    let intGrad = 0
+    for (let r = 0; r < X.length; r += 1) {
+      const row = X[r]
+      let logit = intercept
+      for (let c = 0; c < numCols; c += 1) logit += row[c] * coefficients[c]
+      const err = sigmoid(logit) - y[r]
+      const w = y[r] === 1 ? posWeight : negWeight
+      intGrad += err * w
+      for (let c = 0; c < numCols; c += 1) grad[c] += err * w * row[c]
+    }
+    intercept -= lr * (intGrad / Math.max(1, X.length))
+    for (let c = 0; c < numCols; c += 1) {
+      coefficients[c] -= lr * (grad[c] / Math.max(1, X.length) + l2 * coefficients[c])
+    }
+  }
+  return { intercept, coefficients }
+}
+
+function evaluateBaseline(
+  name: string,
+  labels: number[],
+  probs: number[],
+): BaselineComparison {
+  const bins = reliabilityBins(labels, probs, 5)
+  return {
+    name,
+    roc_auc: rocAuc(labels, probs),
+    pr_auc: averagePrecision(labels, probs),
+    brier_score: brierScore(labels, probs),
+    log_loss: logLoss(labels, probs),
+    ece: computeEce(bins, labels.length),
+    top_decile_lift: topDecileLift(labels, probs),
+    f1: f1AtThreshold(labels, probs, 0.5),
+  }
 }
 
 export async function trainCustomModel(
@@ -233,52 +347,109 @@ export async function trainCustomModel(
   labelColumn: string,
   options: TrainingOptions = {},
 ): Promise<TrainingResult> {
-  const maxRows = options.maxRows ?? 15_000
-  const topK = options.topKCategories ?? 20
+  const maxRows = options.maxRows ?? 25_000
+  const topK = options.topKCategories ?? 12
+  const enableInteractions = Boolean(options.enableInteractions)
   let trainingRows = rawRows
   let warning: string | undefined
+
   if (rawRows.length > maxRows) {
     trainingRows = seededShuffle(rawRows).slice(0, maxRows)
     warning = `Training capped at ${maxRows.toLocaleString()} rows to keep the browser responsive.`
   }
 
+  options.onProgress?.(5, 'Preparing labeled rows')
+  if (options.signal?.aborted) throw new Error('Training cancelled')
+
   const labeled = trainingRows
     .map((row) => ({
-      row,
+      row: enrichRowWithInteractions(row, mapping, enableInteractions),
       label: parseLabel(row[labelColumn]),
     }))
     .filter(
-      (
-        item,
-      ): item is {
-        row: Record<string, unknown>
-        label: 0 | 1
-      } => item.label !== null,
+      (item): item is { row: Record<string, unknown>; label: 0 | 1 } =>
+        item.label !== null,
     )
+
   if (labeled.length < 8) {
     throw new Error('Custom training needs at least 8 labeled rows.')
   }
-  if (!warning && labeled.length < 200) {
-    warning = `Small sample size (${labeled.length} labeled rows). Collect 200+ rows for stable calibration.`
+
+  const posTotal = labeled.filter((x) => x.label === 1).length
+  const negTotal = labeled.length - posTotal
+  if (!warning && (labeled.length < 200 || Math.min(posTotal, negTotal) < 25)) {
+    warning = `Small sample size (${labeled.length} rows, minority class ${Math.min(posTotal, negTotal)}). Collect 200+ rows for stable calibration.`
   }
 
-  const split = stratifiedSplit(labeled, (item) => item.label)
-  const sourceFeatures = Object.keys(mapping).filter(
-    (feature) =>
-      !EXCLUDED_MAPPING_FIELDS.has(feature) &&
-      feature !== labelColumn &&
-      mapping[feature],
+  // Time-ordered split if dateColumn is mapped and valid
+  let split: { train: typeof labeled; holdout: typeof labeled }
+  let splitType: TrainingMetrics['split_type'] = 'stratified_cv'
+  if (options.dateColumn) {
+    const withTime = labeled.map((item) => ({
+      item,
+      ts: Date.parse(String(item.row[options.dateColumn!] ?? '')),
+    }))
+    if (withTime.every((x) => Number.isFinite(x.ts))) {
+      withTime.sort((a, b) => a.ts - b.ts)
+      const cut = Math.max(4, Math.floor(withTime.length * 0.8))
+      const tr = withTime.slice(0, cut).map((x) => x.item)
+      const ho = withTime.slice(cut).map((x) => x.item)
+      const trClasses = new Set(tr.map((x) => x.label)).size
+      const hoClasses = new Set(ho.map((x) => x.label)).size
+      if (trClasses === 2 && hoClasses === 2) {
+        split = { train: tr, holdout: ho }
+        splitType = 'time_ordered_holdout'
+      } else {
+        split = stratifiedSplit(labeled, (item) => item.label)
+      }
+    } else {
+      split = stratifiedSplit(labeled, (item) => item.label)
+    }
+  } else {
+    split = stratifiedSplit(labeled, (item) => item.label)
+  }
+
+  // Combine core mapped features + up to 20 extra columns + optional interactions
+  const coreFeatures = Object.keys(mapping).filter(
+    (f) => !EXCLUDED_MAPPING_FIELDS.has(f) && f !== labelColumn && mapping[f],
   )
+  const extraFeatures = (options.extraColumns ?? [])
+    .filter(
+      (col) =>
+        col !== labelColumn &&
+        col !== mapping.customerID &&
+        !Object.values(mapping).includes(col),
+    )
+    .slice(0, 20)
+  const interactionFeatures =
+    enableInteractions &&
+    mapping.tenure &&
+    mapping.MonthlyCharges
+      ? ['revenue_per_tenure_month', 'is_early_tenure_3m']
+      : []
+
+  const sourceFeatures = [
+    ...new Set([...coreFeatures, ...extraFeatures, ...interactionFeatures]),
+  ]
   if (!sourceFeatures.length) {
     throw new Error('Map at least one feature before custom training.')
   }
 
+  const effectiveMapping: ColumnMapping = {
+    ...mapping,
+    ...Object.fromEntries(extraFeatures.map((c) => [c, c])),
+  }
+
+  options.onProgress?.(20, 'Encoding numeric and categorical signals')
+  if (options.signal?.aborted) throw new Error('Training cancelled')
+
   const numericFeatures = sourceFeatures.filter(
-    (feature) => numericRatio(
-      split.train.map((item) => item.row),
-      mapping,
-      feature,
-    ) >= 0.8,
+    (feature) =>
+      numericRatio(
+        split.train.map((item) => item.row),
+        effectiveMapping,
+        feature,
+      ) >= 0.8,
   )
   const categoricalFeatures = sourceFeatures.filter(
     (feature) => !numericFeatures.includes(feature),
@@ -287,185 +458,216 @@ export async function trainCustomModel(
   const numeric: ModelWeights['numeric'] = {}
   for (const feature of numericFeatures) {
     const values = split.train
-      .map((item) => Number(sourceValue(item.row, mapping, feature)))
+      .map((item) => Number(sourceValue(item.row, effectiveMapping, feature)))
       .filter(Number.isFinite)
-    const mean = values.reduce((sum, value) => sum + value, 0) / values.length
+    const mean = values.reduce((sum, v) => sum + v, 0) / Math.max(1, values.length)
     const variance =
-      values.reduce((sum, value) => sum + (value - mean) ** 2, 0) /
-      values.length
-    const scale = Math.sqrt(variance) || 1
-    numeric[feature] = { mean, scale, default: mean }
+      values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / Math.max(1, values.length)
+    numeric[feature] = { mean, scale: Math.sqrt(variance) || 1, default: mean }
   }
 
   const categorical: ModelWeights['categorical'] = {}
   for (const feature of categoricalFeatures) {
     const counts = new Map<string, number>()
     for (const item of split.train) {
-      const value = sourceValue(item.row, mapping, feature)
+      const value = sourceValue(item.row, effectiveMapping, feature)
       if (value === null || value === undefined || String(value).trim() === '') {
         continue
       }
-      const category = String(value)
-      counts.set(category, (counts.get(category) ?? 0) + 1)
+      const cat = String(value)
+      counts.set(cat, (counts.get(cat) ?? 0) + 1)
     }
     const categories = [...counts.entries()]
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, topK)
-      .map(([category]) => category)
-    const defaultCategory = categories[0] ?? ''
-    const total = [...counts.values()].reduce((sum, value) => sum + value, 0)
+      .map(([cat]) => cat)
+    const total = [...counts.values()].reduce((sum, v) => sum + v, 0)
     categorical[feature] = {
       categories,
-      default: defaultCategory,
+      default: categories[0] ?? 'Other',
       reference_share: Object.fromEntries(
-        categories.map((category) => [
-          category,
-          (counts.get(category) ?? 0) / Math.max(total, 1),
-        ]),
+        categories.map((cat) => [cat, (counts.get(cat) ?? 0) / Math.max(total, 1)]),
       ),
     }
   }
 
   const featureNames: string[] = []
-  for (const feature of numericFeatures) {
-    featureNames.push(`numeric__${feature}`)
-  }
+  for (const feature of numericFeatures) featureNames.push(`numeric__${feature}`)
   for (const feature of categoricalFeatures) {
-    for (const category of categorical[feature].categories) {
-      featureNames.push(`categorical__${feature}_${category}`)
+    for (const cat of categorical[feature].categories) {
+      featureNames.push(`categorical__${feature}_${cat}`)
     }
   }
 
-  const transform = (
-    row: Record<string, unknown>,
-  ): number[] => {
-    const vector: number[] = []
+  const transform = (row: Record<string, unknown>): number[] => {
+    const vec: number[] = []
     for (const feature of numericFeatures) {
-      const rawValue = sourceValue(row, mapping, feature)
-      const value =
-        rawValue !== null &&
-        rawValue !== undefined &&
-        Number.isFinite(Number(rawValue))
-          ? Number(rawValue)
+      const raw = sourceValue(row, effectiveMapping, feature)
+      const val =
+        raw !== null && raw !== undefined && Number.isFinite(Number(raw))
+          ? Number(raw)
           : numeric[feature].default
-      vector.push((value - numeric[feature].mean) / numeric[feature].scale)
+      vec.push((val - numeric[feature].mean) / numeric[feature].scale)
     }
     for (const feature of categoricalFeatures) {
-      const rawValue = sourceValue(row, mapping, feature)
+      const raw = sourceValue(row, effectiveMapping, feature)
       const selected =
-        rawValue === null ||
-        rawValue === undefined ||
-        String(rawValue).trim() === ''
+        raw === null || raw === undefined || String(raw).trim() === ''
           ? categorical[feature].default
-          : String(rawValue)
-      for (const category of categorical[feature].categories) {
-        vector.push(selected === category ? 1 : 0)
+          : String(raw)
+      for (const cat of categorical[feature].categories) {
+        vec.push(selected === cat ? 1 : 0)
       }
     }
-    return vector
+    return vec
   }
 
   const trainX = split.train.map((item) => transform(item.row))
   const trainY = split.train.map((item) => item.label)
-  const coefficients = featureNames.map(() => 0)
-  let intercept = 0
-  const positiveCount = trainY.filter((label) => label === 1).length
-  const negativeCount = trainY.length - positiveCount
-  const positiveWeight =
-    options.classBalancing === false
-      ? 1
-      : trainY.length / Math.max(positiveCount * 2, 1)
-  const negativeWeight =
-    options.classBalancing === false
-      ? 1
-      : trainY.length / Math.max(negativeCount * 2, 1)
+  const holdoutX = split.holdout.map((item) => transform(item.row))
+  const holdoutLabels: Array<0 | 1> = split.holdout.map((item) => item.label)
 
-  for (let epoch = 0; epoch < 300; epoch += 1) {
-    const learningRate = 0.1 / (1 + epoch / 80)
-    const gradient = featureNames.map(() => 0)
-    let interceptGradient = 0
-    for (let rowIndex = 0; rowIndex < trainX.length; rowIndex += 1) {
-      const row = trainX[rowIndex]
-      let logit = intercept
-      for (let column = 0; column < row.length; column += 1) {
-        logit += row[column] * coefficients[column]
+  // Tune L2 regularization strictly on training folds
+  options.onProgress?.(45, 'Tuning regularization (L2)')
+  if (options.signal?.aborted) throw new Error('Training cancelled')
+
+  const l2Candidates = [0.001, 0.01, 0.05]
+  let bestL2 = 0.005
+  let bestCvAuc = -1
+  if (split.train.length >= 25) {
+    const folds = 3
+    for (const l2 of l2Candidates) {
+      const foldAucs: number[] = []
+      for (let f = 0; f < folds; f += 1) {
+        const vaX: number[][] = []
+        const vaY: number[] = []
+        const trX: number[][] = []
+        const trY: Array<0 | 1> = []
+        for (let i = 0; i < trainX.length; i += 1) {
+          if (i % folds === f) {
+            vaX.push(trainX[i])
+            vaY.push(trainY[i])
+          } else {
+            trX.push(trainX[i])
+            trY.push(trainY[i])
+          }
+        }
+        if (new Set(trY).size < 2 || new Set(vaY).size < 2) continue
+        const fitted = fitLogistic(trX, trY, l2, options.classBalancing !== false, 160)
+        const probs = vaX.map((row) => {
+          let z = fitted.intercept
+          for (let c = 0; c < row.length; c += 1) z += row[c] * fitted.coefficients[c]
+          return sigmoid(z)
+        })
+        foldAucs.push(rocAuc(vaY, probs))
       }
-      const error = sigmoid(logit) - trainY[rowIndex]
-      const weight = trainY[rowIndex] === 1 ? positiveWeight : negativeWeight
-      interceptGradient += error * weight
-      for (let column = 0; column < row.length; column += 1) {
-        gradient[column] += error * weight * row[column]
+      const meanAuc = foldAucs.length
+        ? foldAucs.reduce((s, a) => s + a, 0) / foldAucs.length
+        : 0.5
+      if (meanAuc > bestCvAuc) {
+        bestCvAuc = meanAuc
+        bestL2 = l2
       }
-      if (rowIndex > 0 && rowIndex % 256 === 0) await awaitFrame()
-    }
-    intercept -= learningRate * (interceptGradient / trainX.length)
-    for (let column = 0; column < coefficients.length; column += 1) {
-      const l2 = 0.002 * coefficients[column]
-      coefficients[column] -=
-        learningRate *
-        (gradient[column] / trainX.length + l2)
     }
   }
 
-  const holdoutProbabilities = split.holdout.map((item) => {
-    let logit = intercept
-    const vector = transform(item.row)
-    vector.forEach((value, index) => {
-      logit += value * coefficients[index]
-    })
-    return sigmoid(logit)
+  options.onProgress?.(75, 'Fitting final custom model')
+  if (options.signal?.aborted) throw new Error('Training cancelled')
+
+  const finalFit = fitLogistic(
+    trainX,
+    trainY,
+    bestL2,
+    options.classBalancing !== false,
+    300,
+  )
+
+  const holdoutProbabilities = holdoutX.map((row) => {
+    let z = finalFit.intercept
+    for (let c = 0; c < row.length; c += 1) z += row[c] * finalFit.coefficients[c]
+    return sigmoid(z)
   })
-  const holdoutLabels: Array<0 | 1> = split.holdout.map(
-    (item) => item.label,
+
+  // Honest baseline comparisons
+  const trainBaseRate =
+    trainY.reduce<number>((sum, l) => sum + l, 0) / Math.max(1, trainY.length)
+  const dummyProbs = holdoutLabels.map(() => trainBaseRate)
+
+  // Simple rule baseline: shorter tenure -> higher heuristic risk
+  const tenureValues = split.holdout.map((item) => {
+    const val = Number(sourceValue(item.row, effectiveMapping, 'tenure'))
+    return Number.isFinite(val) ? val : 12
+  })
+  const maxTenure = Math.max(1, ...tenureValues)
+  const ruleProbs = tenureValues.map((t) => Math.max(0.05, 1 - t / maxTenure))
+
+  const modelEval = evaluateBaseline(
+    'Custom ChurnGuard Model',
+    holdoutLabels,
+    holdoutProbabilities,
   )
-  const predictions: Array<0 | 1> = holdoutProbabilities.map(
-    (probability) => (probability >= 0.5 ? 1 : 0),
+  const dummyEval = evaluateBaseline(
+    'Dummy Base-Rate Baseline',
+    holdoutLabels,
+    dummyProbs,
   )
-  const truePositive = predictions.reduce<number>(
-    (sum, prediction, index) =>
-      sum + (prediction === 1 && holdoutLabels[index] === 1 ? 1 : 0),
+  const ruleEval = evaluateBaseline(
+    'Simple Tenure Rule Baseline',
+    holdoutLabels,
+    ruleProbs,
+  )
+
+  const bins = reliabilityBins(holdoutLabels, holdoutProbabilities, 5)
+  const preds = holdoutProbabilities.map((p) => (p >= 0.5 ? 1 : 0))
+  const tp = preds.reduce<number>(
+    (s, p, i) => s + (p === 1 && holdoutLabels[i] === 1 ? 1 : 0),
     0,
   )
-  const falsePositive = predictions.reduce<number>(
-    (sum, prediction, index) =>
-      sum + (prediction === 1 && holdoutLabels[index] === 0 ? 1 : 0),
+  const fp = preds.reduce<number>(
+    (s, p, i) => s + (p === 1 && holdoutLabels[i] === 0 ? 1 : 0),
     0,
   )
-  const falseNegative = predictions.reduce<number>(
-    (sum, prediction, index) =>
-      sum + (prediction === 0 && holdoutLabels[index] === 1 ? 1 : 0),
+  const fn = preds.reduce<number>(
+    (s, p, i) => s + (p === 0 && holdoutLabels[i] === 1 ? 1 : 0),
     0,
   )
 
+  options.onProgress?.(100, 'Complete')
+
   const weights: ModelWeights = {
     model_type: 'logistic_regression',
-    version: 'custom-v1',
+    version: 'custom-v2',
     feature_names: featureNames,
     source_features: sourceFeatures,
     numeric_features: numericFeatures,
     categorical_features: categoricalFeatures,
     numeric,
     categorical,
-    intercept,
-    coefficients,
+    intercept: finalFit.intercept,
+    coefficients: finalFit.coefficients,
+    training_base_rate: trainBaseRate,
   }
 
   return {
     weights,
     metrics: {
-      roc_auc: rocAuc(holdoutLabels, holdoutProbabilities),
-      pr_auc: averagePrecision(holdoutLabels, holdoutProbabilities),
-      brier_score: brierScore(holdoutLabels, holdoutProbabilities),
-      top_decile_lift: topDecileLift(holdoutLabels, holdoutProbabilities),
-      precision:
-        truePositive / Math.max(truePositive + falsePositive, 1),
-      recall:
-        truePositive / Math.max(truePositive + falseNegative, 1),
+      roc_auc: modelEval.roc_auc,
+      pr_auc: modelEval.pr_auc,
+      brier_score: modelEval.brier_score,
+      log_loss: modelEval.log_loss,
+      ece: modelEval.ece,
+      top_decile_lift: modelEval.top_decile_lift,
+      f1: modelEval.f1,
+      precision: tp / Math.max(1, tp + fp),
+      recall: tp / Math.max(1, tp + fn),
       sample_size: split.holdout.length,
       positive_rate:
-        holdoutLabels.reduce<number>((sum, label) => sum + label, 0) /
-        split.holdout.length,
-      reliability_bins: reliabilityBins(holdoutLabels, holdoutProbabilities, 5),
+        holdoutLabels.reduce<number>((sum, l) => sum + l, 0) /
+        holdoutLabels.length,
+      split_type: splitType,
+      best_l2: bestL2,
+      reliability_bins: bins,
+      baselines: [dummyEval, ruleEval, modelEval],
     },
     warning,
   }

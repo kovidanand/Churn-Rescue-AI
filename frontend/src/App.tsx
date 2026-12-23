@@ -62,6 +62,12 @@ import {
   DEFAULT_POLICY_SETTINGS,
   discountOfferName,
 } from './services/policySettings'
+import { computeDriftStatus } from './services/evaluationMetrics'
+import {
+  computeHoldoutSignificance,
+  generateInsights,
+} from './services/insightsEngine'
+import { buildSafeCsv } from './services/safeCsv'
 import {
   scoreCustomerRow,
   type ModelWeights,
@@ -170,7 +176,7 @@ function App() {
   const accountTrigger = useRef<HTMLButtonElement>(null)
   const historyRef = useRef<HTMLElement>(null)
 
-  const policyKey = `${policy.maxDiscountPct}:${policy.discountDurationMonths}:${policy.conciergeCost}:${policy.grossMarginPct}:${policy.assumedSaveRates.concierge}:${policy.assumedSaveRates.discount}:${policy.assumedSaveRates.onboarding}:${policy.blockRefundPromises}:${policy.bannedPhrases}`
+  const policyKey = `${policy.workspaceName}:${policy.expectedChurnRatePct ?? 'base'}:${policy.maxDiscountPct}:${policy.discountDurationMonths}:${policy.conciergeCost}:${policy.grossMarginPct}:${policy.assumedSaveRates.concierge}:${policy.assumedSaveRates.discount}:${policy.assumedSaveRates.onboarding}:${policy.blockRefundPromises}:${policy.bannedPhrases}`
   const currentRoiKey = `${budget}:${threshold}:${holdoutPct}:${datasetVersion}:${policyKey}`
   const roiLoading = loadedRoiKey !== currentRoiKey
   const currentMetricsKey = `${auth.user?.uid ?? 'anon'}:${datasetVersion}`
@@ -354,6 +360,45 @@ function App() {
     }
   }, [history, roi, policy.grossMarginPct])
 
+  const holdoutSig = useMemo(
+    () =>
+      computeHoldoutSignificance(
+        Math.round(observedStats.offeredRate * observedStats.offeredCount),
+        observedStats.offeredCount,
+        Math.round(observedStats.holdoutRate * observedStats.holdoutCount),
+        observedStats.holdoutCount,
+      ),
+    [observedStats],
+  )
+
+  const significanceLine =
+    holdoutSig.status === 'Not enough data yet'
+      ? `${holdoutSig.status} — aim for ~${holdoutSig.recommendedPerGroup} resolved accounts per group to detect a +5 pt lift (80% power, α=0.05).`
+      : `${holdoutSig.status} (lift ${holdoutSig.liftPts > 0 ? '+' : ''}${holdoutSig.liftPts} pts, 95% CI [${holdoutSig.ciLowPts}, ${holdoutSig.ciHighPts}], p=${holdoutSig.pValue}).`
+
+  const driftStatus = useMemo(
+    () =>
+      computeDriftStatus(
+        (roi?.customers ?? []).map((c) => c.churn_probability),
+        baseWeights?.baseline_score_distribution ??
+          metrics?.baseline_score_distribution,
+      ),
+    [roi?.customers, baseWeights, metrics],
+  )
+
+  const autoInsights = useMemo(
+    () =>
+      generateInsights({
+        rows: roi?.customers ?? [],
+        policy,
+        budget,
+        threshold,
+        isTelco: datasetSource.isTelco,
+        drift: driftStatus,
+      }),
+    [roi?.customers, policy, budget, threshold, datasetSource.isTelco, driftStatus],
+  )
+
   const observedStatusLine =
     observedStats.resolvedCount < 5
       ? 'Showing projected estimates—log at least 5 campaign outcomes to track observed lift.'
@@ -408,15 +453,7 @@ function App() {
       showToast('Nothing to export')
       return
     }
-    const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))]
-    const escape = (value: unknown) =>
-      `"${String(value ?? '').replaceAll('"', '""')}"`
-    const csv = [
-      headers.map(escape).join(','),
-      ...rows.map((row) =>
-        headers.map((header) => escape(row[header])).join(','),
-      ),
-    ].join('\n')
+    const csv = buildSafeCsv(rows)
     const url = URL.createObjectURL(
       new Blob([csv], { type: 'text/csv;charset=utf-8' }),
     )
@@ -434,6 +471,8 @@ function App() {
       filteredCustomers.map((customer) => ({
         customer_id: customer.customerID,
         cohort_group: customer.cohort_group,
+        confidence_tier: customer.confidence_tier ?? 'High',
+        billing_issue: Boolean(customer.has_billing_issue),
         churn_probability: customer.churn_probability,
         monthly_revenue: customer.MonthlyCharges,
         offer_name: customer.offer_name,
@@ -1023,6 +1062,7 @@ function App() {
           onClose={() => setConnectOpen(false)}
           onApply={(dataset) => void handleDatasetApply(dataset)}
           onToast={showToast}
+          expectedChurnRatePct={policy.expectedChurnRatePct}
           activeName={datasetSource.name}
           activeRows={datasetSource.rows}
         />
@@ -1044,6 +1084,8 @@ function App() {
         policy={policy}
         dataset={datasetSource}
         observedStatusLine={observedStatusLine}
+        significanceLine={significanceLine}
+        insights={autoInsights}
       />
 
       <KeyboardShortcutsModal
@@ -1084,6 +1126,11 @@ function App() {
                 text="The share of model influence explained by columns present in your connected dataset."
               />
             </span>
+            {policy.expectedChurnRatePct !== null && (
+              <span className="inline-flex h-6 items-center whitespace-nowrap rounded border border-emerald-200 bg-emerald-50 px-2.5 font-mono text-[11px] text-[#059669]">
+                Prior Adjusted: {policy.expectedChurnRatePct}% base
+              </span>
+            )}
             {!datasetSource.isTelco && (
               <button
                 type="button"
@@ -1260,6 +1307,9 @@ function App() {
                   Log Outcomes <ArrowRight size={13} aria-hidden="true" />
                 </button>
               </div>
+              <p className="mt-1 font-mono text-[11px] text-zinc-600">
+                {significanceLine}
+              </p>
               {observedStats.resolvedCount >= 5 && (
                 <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <Stat
@@ -1281,6 +1331,50 @@ function App() {
                 </div>
               )}
             </div>
+
+            {/* Auto-Generated Insight Strip */}
+            {autoInsights.length > 0 && (
+              <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {autoInsights.map((insight) => (
+                  <article
+                    key={insight.id}
+                    className={`rounded-md border border-zinc-200 border-l-4 bg-white p-3 ${
+                      insight.tone === 'emerald'
+                        ? 'border-l-[#059669]'
+                        : insight.tone === 'crimson'
+                          ? 'border-l-[#B91C1C]'
+                          : insight.tone === 'amber'
+                            ? 'border-l-[#B45309]'
+                            : 'border-l-[#09090B]'
+                    }`}
+                  >
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+                      {insight.category}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[#09090B]">
+                      {insight.headline}
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-4 text-zinc-600">
+                      {insight.detail}
+                    </p>
+                    {typeof insight.actionThreshold === 'number' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setThreshold(insight.actionThreshold!)
+                          showToast(
+                            `Threshold updated to ${insight.actionThreshold!.toFixed(2)}`,
+                          )
+                        }}
+                        className="mt-2 rounded border border-zinc-300 bg-[#F7F7F5] px-2 py-1 text-[10px] font-semibold text-[#09090B] hover:bg-zinc-200"
+                      >
+                        Apply {insight.actionThreshold.toFixed(2)}
+                      </button>
+                    )}
+                  </article>
+                ))}
+              </div>
+            )}
 
             <div className="grid gap-4 xl:grid-cols-[300px_1fr]">
               <aside className="rounded-lg border border-zinc-200 bg-white p-5">
@@ -1538,8 +1632,12 @@ function App() {
                             {customer.top_risk_reasons[0]}
                           </td>
                           <td className="max-w-44 truncate pr-4">
-                            {customer.cohort_group === 'holdout' &&
-                            customer.eligible ? (
+                            {customer.has_billing_issue ? (
+                              <span className="rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#B45309]">
+                                Dunning Recovery
+                              </span>
+                            ) : customer.cohort_group === 'holdout' &&
+                              customer.eligible ? (
                               <span className="rounded border border-zinc-300 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-zinc-700">
                                 Holdout Control
                               </span>
@@ -1642,8 +1740,25 @@ function App() {
                           {selected.customerID}
                         </h2>
                       </div>
-                      <span className="rounded border border-zinc-200 bg-[#F7F7F5] px-2.5 py-1 text-xs font-medium text-zinc-800">
-                        {selected.offer_name}
+                      <span className="flex flex-col items-end gap-1">
+                        <span className="rounded border border-zinc-200 bg-[#F7F7F5] px-2.5 py-1 text-xs font-medium text-zinc-800">
+                          {selected.offer_name}
+                        </span>
+                        {selected.confidence_tier && (
+                          <span
+                            className={`rounded px-2 py-0.5 font-mono text-[10px] uppercase ${
+                              selected.confidence_tier === 'High'
+                                ? 'bg-emerald-50 text-[#059669]'
+                                : selected.confidence_tier === 'Medium'
+                                  ? 'bg-amber-50 text-[#B45309]'
+                                  : 'bg-rose-50 text-[#B91C1C]'
+                            }`}
+                          >
+                            {selected.confidence_tier === 'Low'
+                              ? 'Low — Sparse/OOD'
+                              : `${selected.confidence_tier} Confidence`}
+                          </span>
+                        )}
                       </span>
                     </div>
                     <dl className="mt-4 grid grid-cols-2 gap-2.5 text-xs">

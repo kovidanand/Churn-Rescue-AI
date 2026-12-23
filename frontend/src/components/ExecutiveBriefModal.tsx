@@ -1,5 +1,6 @@
 import { Printer, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import type { InsightCard } from '../services/insightsEngine'
 import type { PolicySettings } from '../services/policySettings'
 import type { RoiSimulation } from '../services/retentionEngine'
 import { BrandLogo } from './BrandLogo'
@@ -26,6 +27,8 @@ interface ExecutiveBriefProps {
     modelAuc: number
   }
   observedStatusLine: string
+  significanceLine?: string
+  insights?: InsightCard[]
 }
 
 function ExecutiveBriefContent({
@@ -36,6 +39,8 @@ function ExecutiveBriefContent({
   policy,
   dataset,
   observedStatusLine,
+  significanceLine,
+  insights = [],
 }: Omit<ExecutiveBriefProps, 'open'>) {
   const closeButton = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
@@ -172,7 +177,27 @@ function ExecutiveBriefContent({
               Refund Block: {policy.blockRefundPromises ? 'On' : 'Off'}
             </p>
             <p className="mt-2">{observedStatusLine}</p>
+            {significanceLine && (
+              <p className="mt-1 font-mono text-[11px] text-zinc-700">
+                {significanceLine}
+              </p>
+            )}
           </section>
+
+          {insights.length > 0 && (
+            <section className="break-inside-avoid border border-zinc-300 bg-white p-4">
+              <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#059669]">
+                Key Automated Insights
+              </h2>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-zinc-700">
+                {insights.map((item) => (
+                  <li key={item.id}>
+                    <strong>{item.headline}:</strong> {item.detail}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section>
             <h2 className="font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "check:parity": "node scripts/checkParity.mjs",
     "check:policy": "node scripts/checkPolicy.mjs",
+    "check:advanced": "node scripts/checkAdvanced.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

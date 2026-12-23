@@ -105,6 +105,53 @@ function PolicySettingsBody({
             <p className="mt-1.5 text-[11px] text-zinc-600">
               Shown in your Account menu and printable Executive Brief header.
             </p>
+
+            <div className="mt-4 border-t border-zinc-200 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="policy-prior-rate" className="inline-flex items-center text-sm font-medium text-[#09090B]">
+                  Expected Org Churn %
+                  <HelpPopover
+                    label="Expected Org Churn Rate"
+                    text="Applies a prior-odds intercept shift so predictions reflect your business's real churn base rate (e.g., 4–8% for SaaS/fintech instead of Telco's ~26.5%). Leave blank to use the training base rate."
+                  />
+                </label>
+                {draft.expectedChurnRatePct !== null && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft((current) => ({
+                        ...current,
+                        expectedChurnRatePct: null,
+                      }))
+                    }
+                    className="text-[11px] font-medium text-zinc-600 hover:underline"
+                  >
+                    Use training base
+                  </button>
+                )}
+              </div>
+              <input
+                id="policy-prior-rate"
+                type="number"
+                min={0.5}
+                max={60}
+                step={0.5}
+                value={draft.expectedChurnRatePct ?? ''}
+                placeholder="Blank = model baseline (~26.5%)"
+                onChange={(event) => {
+                  const raw = event.target.value
+                  setDraft((current) => ({
+                    ...current,
+                    expectedChurnRatePct: raw === '' ? null : Number(raw),
+                  }))
+                }}
+                className="mt-2 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 font-mono text-sm tabular-nums"
+              />
+              <p className="mt-1.5 text-[11px] text-zinc-600">
+                Accounts flagged with a mapped <code>billing_issue</code> route to
+                Involuntary / Dunning Recovery instead of loyalty discounts.
+              </p>
+            </div>
           </div>
 
           <div className="border border-[#09090B] bg-white p-4">

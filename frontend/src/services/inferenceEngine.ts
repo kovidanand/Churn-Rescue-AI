@@ -22,10 +22,12 @@ export interface ModelWeights {
   coefficients: number[]
   platt_coef?: number
   platt_intercept?: number
+  training_base_rate?: number
   baseline_score_distribution?: number[]
 }
 
 export type ColumnMapping = Record<string, string>
+export type ConfidenceTier = 'High' | 'Medium' | 'Low'
 
 export interface CustomerScore {
   churn_probability: number
@@ -33,11 +35,15 @@ export interface CustomerScore {
   schema_coverage_pct: number
   domain_indicator: string
   exact_telco_schema: boolean
+  confidence_tier: ConfidenceTier
+  has_billing_issue: boolean
+  prior_adjusted: boolean
   logit_contributions: Array<{ feature: string; contribution: number }>
 }
 
 export interface InferenceOptions {
   useExistingScore?: boolean
+  expectedChurnRatePct?: number | null
 }
 
 const ADDON_SERVICE_COLUMNS = [
@@ -69,6 +75,35 @@ const HUMAN_LABELS: Record<string, string> = {
   'InternetService_DSL': 'DSL internet',
   'TechSupport_No': 'No tech support',
   'PaymentMethod_Electronic check': 'Electronic check payment',
+}
+
+export function applyPriorOddsShift(
+  logit: number,
+  orgRate: number,
+  trainRate: number,
+): number {
+  const piOrg = Math.min(0.999, Math.max(0.001, orgRate))
+  const piTrain = Math.min(0.999, Math.max(0.001, trainRate))
+  const shift = Math.log((piOrg / (1 - piOrg)) / (piTrain / (1 - piTrain)))
+  return logit + shift
+}
+
+function detectBillingIssue(
+  rawRow: Record<string, unknown>,
+  mapping: ColumnMapping,
+): boolean {
+  const col = mapping.billing_issue
+  const raw = col && col in rawRow ? rawRow[col] : rawRow.billing_issue
+  if (raw === null || raw === undefined) return false
+  if (typeof raw === 'boolean') return raw
+  if (typeof raw === 'number') return raw > 0
+  const text = String(raw).trim().toLowerCase()
+  if (!text || ['0', 'false', 'no', 'n', 'none', 'paid', 'ok'].includes(text)) {
+    return false
+  }
+  return ['1', 'true', 'yes', 'y', 'failed', 'past_due', 'dunning', 'overdue', 'declined'].some(
+    (token) => text.includes(token),
+  )
 }
 
 function sigmoid(logit: number): number {
@@ -307,9 +342,13 @@ export function scoreCustomerRow(
   const coverage = calculateCoverage(enrichedRow, mapping, weights)
 
   let logit = weights.intercept
+  let oodCount = 0
   const contributions: Array<{ feature: string; contribution: number }> = []
   weights.feature_names.forEach((featureName, index) => {
     const value = transformedValue(enrichedRow, mapping, featureName, weights)
+    if (featureName.startsWith('numeric__') && Math.abs(value) > 3) {
+      oodCount += 1
+    }
     const contribution = weights.coefficients[index] * value
     logit += contribution
     contributions.push({ feature: featureName, contribution })
@@ -322,6 +361,29 @@ export function scoreCustomerRow(
     logit = weights.platt_coef * logit + weights.platt_intercept
   }
 
+  let priorAdjusted = false
+  if (
+    typeof options.expectedChurnRatePct === 'number' &&
+    Number.isFinite(options.expectedChurnRatePct) &&
+    existing === null
+  ) {
+    const trainRate = weights.training_base_rate ?? 0.2654
+    logit = applyPriorOddsShift(
+      logit,
+      options.expectedChurnRatePct / 100,
+      trainRate,
+    )
+    priorAdjusted = true
+  }
+
+  const confidenceTier: ConfidenceTier =
+    coverage.pct >= 80 && oodCount <= 1
+      ? 'High'
+      : coverage.pct >= 55 && oodCount <= 2
+        ? 'Medium'
+        : 'Low'
+
+  const hasBillingIssue = detectBillingIssue(rawRow, mapping)
   const probability = existing ?? sigmoid(logit)
   const topRiskReasons = contributions
     .filter((item) => item.contribution > 0)
@@ -340,6 +402,9 @@ export function scoreCustomerRow(
       ? 'Exact Telco Schema'
       : `Transfer Scoring · ${coverage.pct}% matched`,
     exact_telco_schema: coverage.exactTelcoSchema,
+    confidence_tier: confidenceTier,
+    has_billing_issue: hasBillingIssue,
+    prior_adjusted: priorAdjusted,
     logit_contributions: contributions,
   }
 }

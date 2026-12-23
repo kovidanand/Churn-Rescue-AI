@@ -20,6 +20,7 @@ import {
   computeProfitCurve,
   computeSegmentInsights,
 } from '../services/evaluationMetrics'
+import { computeTenureHazardBuckets } from '../services/insightsEngine'
 import type { PolicySettings } from '../services/policySettings'
 import type { ScoredCustomer } from '../services/retentionEngine'
 import { HelpPopover } from './HelpPopover'
@@ -73,6 +74,11 @@ export function ModelEvaluationView({
   const segmentInsights = useMemo(
     () => computeSegmentInsights(customers, threshold),
     [customers, threshold],
+  )
+
+  const tenureHazard = useMemo(
+    () => computeTenureHazardBuckets(customers),
+    [customers],
   )
 
   const nearestThresholdRow = useMemo(() => {
@@ -682,7 +688,66 @@ export function ModelEvaluationView({
         </article>
       </div>
 
-      {/* 6. Subgroup Calibration Audit */}
+      {/* 6. Tenure Hazard Chart */}
+      <article className="rounded-lg border border-zinc-200 bg-white p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="inline-flex items-center text-sm font-semibold text-[#09090B]">
+              Tenure / Cohort Risk &amp; Hazard Curve
+              <HelpPopover
+                label="Tenure Hazard"
+                text="Groups accounts by tenure bucket to reveal whether churn spikes during onboarding (0–3 mo) or renewal windows."
+              />
+            </h2>
+            <p className="mt-0.5 text-xs text-zinc-600">
+              Average modeled churn risk % by customer tenure bucket.
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 h-[230px]">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={tenureHazard}>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#E4E4E7"
+              />
+              <XAxis
+                dataKey="bucket"
+                tick={{ fontSize: 11, fill: '#52525B' }}
+                axisLine={{ stroke: '#E4E4E7' }}
+                tickLine={false}
+              />
+              <YAxis
+                unit="%"
+                tick={{ fontSize: 11, fill: '#52525B' }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <Tooltip
+                formatter={(v: unknown, name: unknown) =>
+                  name === 'Avg Risk %' ? `${v}%` : money(Number(v))
+                }
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  borderColor: '#E4E4E7',
+                  borderRadius: '6px',
+                  fontSize: '12px',
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
+              <Bar
+                dataKey="avgRiskPct"
+                name="Avg Risk %"
+                fill="#B91C1C"
+                radius={[4, 4, 0, 0]}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </article>
+
+      {/* 7. Subgroup Calibration Audit */}
       {(metrics?.subgroup_audit?.length ?? 0) > 0 && (
         <article className="overflow-x-auto rounded-lg border border-zinc-200 bg-white">
           <div className="border-b border-zinc-200 px-5 py-3">

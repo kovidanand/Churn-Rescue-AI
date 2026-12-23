@@ -1,5 +1,6 @@
 export interface PolicySettings {
   workspaceName: string
+  expectedChurnRatePct: number | null
   maxDiscountPct: number
   discountDurationMonths: number
   conciergeCost: number
@@ -15,6 +16,7 @@ export interface PolicySettings {
 
 export const DEFAULT_POLICY_SETTINGS: PolicySettings = {
   workspaceName: '',
+  expectedChurnRatePct: null,
   maxDiscountPct: 15,
   discountDurationMonths: 3,
   conciergeCost: 10,
@@ -42,6 +44,11 @@ export function normalizePolicySettings(
       typeof input?.workspaceName === 'string'
         ? input.workspaceName.trim().slice(0, 60)
         : DEFAULT_POLICY_SETTINGS.workspaceName,
+    expectedChurnRatePct:
+      typeof input?.expectedChurnRatePct === 'number' &&
+      Number.isFinite(input.expectedChurnRatePct)
+        ? Math.round(clamp(input.expectedChurnRatePct, 0.5, 60) * 10) / 10
+        : null,
     maxDiscountPct: Math.round(
       clamp(
         input?.maxDiscountPct ?? DEFAULT_POLICY_SETTINGS.maxDiscountPct,

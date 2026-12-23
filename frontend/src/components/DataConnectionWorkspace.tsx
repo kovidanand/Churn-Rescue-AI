@@ -20,6 +20,13 @@ import {
   trainCustomModel,
   type TrainingMetrics,
 } from '../services/browserTrainer'
+import {
+  auditDataset,
+  deduplicateRows,
+  excludeColumns,
+  imputeMissingNumerics,
+} from '../services/dataAudit'
+import type { WorkerResponse } from '../workers/mlWorker'
 import type { ScoredCustomer } from '../services/retentionEngine'
 
 export type IndustryLabel =
@@ -46,6 +53,7 @@ interface Props {
   onClose: () => void
   onApply: (dataset: DatasetApply) => void
   onToast?: (message: string) => void
+  expectedChurnRatePct?: number | null
   activeName?: string
   activeRows?: number
 }
@@ -60,6 +68,7 @@ const MAPPING_FIELDS = [
   'Contract',
   'TechSupport',
   'PaymentMethod',
+  'billing_issue',
   'churn_probability',
   'churn_label',
 ] as const
@@ -107,9 +116,11 @@ function toScoredCustomer(
   weights: ModelWeights,
   useExistingScore: boolean,
   index: number,
+  expectedChurnRatePct?: number | null,
 ): ScoredCustomer {
   const score = scoreCustomerRow(row, mapping, weights, {
     useExistingScore,
+    expectedChurnRatePct,
   })
   const rawId = sourceValue(row, mapping, 'customerID')
   const rawCharges = sourceValue(row, mapping, 'MonthlyCharges')
@@ -130,6 +141,8 @@ function toScoredCustomer(
     PaymentMethod: rawPayment ? String(rawPayment) : 'Unknown',
     churn_probability: score.churn_probability,
     top_risk_reasons: score.top_risk_reasons,
+    confidence_tier: score.confidence_tier,
+    has_billing_issue: score.has_billing_issue,
   }
 }
 
@@ -137,10 +150,12 @@ export function DataConnectionWorkspace({
   onClose,
   onApply,
   onToast,
+  expectedChurnRatePct,
   activeName,
   activeRows,
 }: Props) {
   const previousFocus = useRef<HTMLElement | null>(null)
+  const workerRef = useRef<Worker | null>(null)
   const [method, setMethod] = useState<ConnectionMethod>('upload')
   const [step, setStep] = useState(1)
   const [rawData, setRawData] = useState<RawDataResult | null>(null)
@@ -158,7 +173,12 @@ export function DataConnectionWorkspace({
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [training, setTraining] = useState(false)
+  const [trainingProgress, setTrainingProgress] = useState(0)
+  const [trainingStage, setTrainingStage] = useState('')
   const [trainingWarning, setTrainingWarning] = useState('')
+  const [dateColumn, setDateColumn] = useState('')
+  const [enableInteractions, setEnableInteractions] = useState(true)
+  const [excludedExtra, setExcludedExtra] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
     fetch('/data/model_weights.json')
@@ -274,6 +294,20 @@ export function DataConnectionWorkspace({
     }
   }
 
+  const audit = useMemo(() => {
+    if (!rawData) return null
+    return auditDataset(rawData.rows, rawData.headers, mapping)
+  }, [rawData, mapping])
+
+  const extraCandidates = useMemo(() => {
+    if (!rawData) return []
+    const mapped = new Set(Object.values(mapping).filter(Boolean))
+    const leaked = new Set(audit?.leakageFlags.map((f) => f.column) ?? [])
+    return rawData.headers
+      .filter((h) => !mapped.has(h) && !leaked.has(h) && h !== dateColumn)
+      .slice(0, 20)
+  }, [rawData, mapping, audit, dateColumn])
+
   const preview = useMemo(() => {
     if (!rawData || !currentWeights) return []
     return rawData.rows.slice(0, 5).map((row, index) =>
@@ -283,15 +317,27 @@ export function DataConnectionWorkspace({
         currentWeights,
         useExistingScore,
         index,
+        expectedChurnRatePct,
       ),
     )
-  }, [rawData, mapping, currentWeights, useExistingScore])
+  }, [rawData, mapping, currentWeights, useExistingScore, expectedChurnRatePct])
 
   const coverage = preview.length
     ? scoreCustomerRow(rawData?.rows[0] ?? {}, mapping, currentWeights!, {
         useExistingScore,
+        expectedChurnRatePct,
       }).schema_coverage_pct
     : 0
+
+  const cancelTraining = () => {
+    if (workerRef.current) {
+      workerRef.current.terminate()
+      workerRef.current = null
+    }
+    setTraining(false)
+    setTrainingStage('Cancelled')
+    onToast?.('Custom training cancelled')
+  }
 
   const runCustomTraining = async () => {
     if (!rawData || !mapping.churn_label) {
@@ -299,21 +345,92 @@ export function DataConnectionWorkspace({
       return
     }
     setTraining(true)
+    setTrainingProgress(5)
+    setTrainingStage('Starting trainer…')
     setError('')
     setTrainingWarning('')
-    try {
-      const result = await trainCustomModel(
-        rawData.rows,
-        mapping,
-        mapping.churn_label,
-      )
+
+    const extraColumns = extraCandidates.filter((col) => !excludedExtra[col])
+    const trainOpts = {
+      extraColumns,
+      dateColumn: dateColumn || undefined,
+      enableInteractions,
+    }
+
+    const applyResult = (result: Awaited<ReturnType<typeof trainCustomModel>>) => {
       setCustomWeights(result.weights)
       setCustomMetrics(result.metrics)
       setModelMode('custom')
       setTrainingWarning(result.warning ?? '')
+      setTrainingProgress(100)
+      setTrainingStage('Complete')
       onToast?.(`Custom model trained (${result.metrics.roc_auc.toFixed(3)} AUC)`)
+    }
+
+    try {
+      const result = await new Promise<
+        Awaited<ReturnType<typeof trainCustomModel>>
+      >((resolve, reject) => {
+        try {
+          const worker = new Worker(
+            new URL('../workers/mlWorker.ts', import.meta.url),
+            { type: 'module' },
+          )
+          workerRef.current = worker
+          worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+            const msg = event.data
+            if (msg.type === 'progress') {
+              setTrainingProgress(msg.pct)
+              setTrainingStage(msg.stage)
+            } else if (msg.type === 'done') {
+              worker.terminate()
+              workerRef.current = null
+              resolve(msg.result)
+            } else if (msg.type === 'error') {
+              worker.terminate()
+              workerRef.current = null
+              reject(new Error(msg.message))
+            }
+          }
+          worker.onerror = () => {
+            worker.terminate()
+            workerRef.current = null
+            reject(new Error('__WORKER_FALLBACK__'))
+          }
+          worker.postMessage({
+            type: 'train',
+            rawRows: rawData.rows,
+            mapping,
+            labelColumn: mapping.churn_label,
+            options: trainOpts,
+          })
+        } catch {
+          reject(new Error('__WORKER_FALLBACK__'))
+        }
+      })
+      applyResult(result)
     } catch (reason) {
-      setError((reason as Error).message)
+      if ((reason as Error).message === '__WORKER_FALLBACK__') {
+        try {
+          const fallback = await trainCustomModel(
+            rawData.rows,
+            mapping,
+            mapping.churn_label,
+            {
+              ...trainOpts,
+              onProgress: (pct, stage) => {
+                setTrainingProgress(pct)
+                setTrainingStage(stage)
+              },
+            },
+          )
+          applyResult(fallback)
+        } catch (err) {
+          setError((err as Error).message)
+        }
+      } else {
+        setError((reason as Error).message)
+      }
     } finally {
       setTraining(false)
     }
@@ -328,6 +445,7 @@ export function DataConnectionWorkspace({
         currentWeights,
         useExistingScore,
         index,
+        expectedChurnRatePct,
       ),
     )
     onApply({
@@ -563,6 +681,86 @@ export function DataConnectionWorkspace({
                 </select>
               </div>
 
+              {audit && (
+                <div className="mt-5 rounded-md border border-zinc-200 bg-white p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-600">
+                        Data Quality &amp; Leakage Audit
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                          audit.status === 'Ready'
+                            ? 'bg-emerald-50 text-[#059669]'
+                            : audit.status === 'Review Warnings'
+                              ? 'bg-amber-50 text-[#B45309]'
+                              : 'bg-rose-50 text-[#B91C1C]'
+                        }`}
+                      >
+                        {audit.status}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {audit.duplicateIds > 0 && mapping.customerID && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cleaned = deduplicateRows(rawData.rows, mapping.customerID)
+                            setRawData({ ...rawData, rows: cleaned })
+                            onToast?.(`Removed ${rawData.rows.length - cleaned.length} duplicate IDs`)
+                          }}
+                          className="rounded border border-zinc-300 bg-[#F7F7F5] px-2 py-1 text-[11px] font-semibold"
+                        >
+                          Deduplicate IDs
+                        </button>
+                      )}
+                      {audit.missingByColumn.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cleaned = imputeMissingNumerics(rawData.rows, rawData.headers)
+                            setRawData({ ...rawData, rows: cleaned })
+                            onToast?.('Imputed missing numeric cells (median)')
+                          }}
+                          className="rounded border border-zinc-300 bg-[#F7F7F5] px-2 py-1 text-[11px] font-semibold"
+                        >
+                          Impute Missing (Median)
+                        </button>
+                      )}
+                      {audit.leakageFlags.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const cols = audit.leakageFlags.map((f) => f.column)
+                            const cleaned = excludeColumns(rawData.rows, rawData.headers, cols)
+                            setRawData({ ...rawData, rows: cleaned.rows, headers: cleaned.headers })
+                            onToast?.(`Excluded ${cols.length} flagged leakage column(s)`)
+                          }}
+                          className="rounded border border-rose-300 bg-rose-50 px-2 py-1 text-[11px] font-semibold text-[#B91C1C]"
+                        >
+                          Exclude Leakage Columns
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {audit.warnings.length > 0 && (
+                    <ul className="mt-2 list-disc space-y-0.5 pl-4 text-zinc-700">
+                      {audit.warnings.map((w) => <li key={w}>{w}</li>)}
+                    </ul>
+                  )}
+                  {audit.leakageFlags.map((flag) => (
+                    <p key={flag.column} className="mt-1 font-mono text-[11px] text-[#B91C1C]">
+                      Leakage risk: {flag.column} — {flag.reason}
+                    </p>
+                  ))}
+                  {audit.recommendations.map((rec) => (
+                    <p key={rec} className="mt-1.5 text-[11px] text-zinc-600">
+                      {rec}
+                    </p>
+                  ))}
+                </div>
+              )}
+
               {!Object.keys(mapping).length && (
                 <div className="mt-5 border border-[#09090B] bg-white p-4 text-sm">
                   No columns were auto-mapped. Choose a source column below.
@@ -591,38 +789,148 @@ export function DataConnectionWorkspace({
                 ))}
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-3 border-t border-zinc-300 pt-5">
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={useExistingScore}
-                    onChange={(event) =>
-                      setUseExistingScore(event.target.checked)
-                    }
-                  />
-                  Use Existing Score Column
-                </label>
-                <button
-                  onClick={() => void runCustomTraining()}
-                  disabled={training || !mapping.churn_label}
-                  className="border border-[#09090B] px-4 py-2 text-sm font-semibold disabled:opacity-40"
-                >
-                  {training ? 'Training…' : 'Train Custom Model'}
-                </button>
-                {customMetrics && (
-                  <button
-                    onClick={() => setModelMode('custom')}
-                    className="bg-[#059669] px-4 py-2 text-sm font-semibold text-white"
+              <div className="mt-5 space-y-3 border-t border-zinc-300 pt-5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={useExistingScore}
+                      onChange={(event) =>
+                        setUseExistingScore(event.target.checked)
+                      }
+                    />
+                    Use Existing Score Column
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={enableInteractions}
+                      onChange={(event) =>
+                        setEnableInteractions(event.target.checked)
+                      }
+                    />
+                    Engineered ratios
+                  </label>
+                  <select
+                    aria-label="Optional date column for time-ordered holdout"
+                    value={dateColumn}
+                    onChange={(event) => setDateColumn(event.target.value)}
+                    className="border border-zinc-300 bg-white px-2.5 py-1.5 text-xs"
                   >
-                    Use Custom · {customMetrics.roc_auc.toFixed(3)} AUC
-                  </button>
+                    <option value="">Stratified split (no date column)</option>
+                    {rawData.headers.map((h) => (
+                      <option key={h} value={h}>
+                        Time split by: {h}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {extraCandidates.length > 0 && (
+                  <div className="rounded border border-zinc-200 bg-white p-3 text-xs">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+                      Extra features included in custom training
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {extraCandidates.map((col) => (
+                        <label
+                          key={col}
+                          className="inline-flex items-center gap-1.5 rounded border border-zinc-200 bg-[#F7F7F5] px-2 py-1"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={!excludedExtra[col]}
+                            onChange={(e) =>
+                              setExcludedExtra((prev) => ({
+                                ...prev,
+                                [col]: !e.target.checked,
+                              }))
+                            }
+                          />
+                          <span className="font-mono text-[11px]">{col}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 )}
-                <button
-                  onClick={() => setModelMode('base')}
-                  className="border border-[#09090B] px-4 py-2 text-sm"
-                >
-                  Use Base Telco Model
-                </button>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    onClick={() => void runCustomTraining()}
+                    disabled={training || !mapping.churn_label}
+                    className="border border-[#09090B] bg-[#09090B] px-4 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                  >
+                    {training ? `Training… ${trainingProgress}%` : 'Train Custom Model'}
+                  </button>
+                  {training && (
+                    <button
+                      type="button"
+                      onClick={cancelTraining}
+                      className="border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-[#B91C1C]"
+                    >
+                      Cancel
+                    </button>
+                  )}
+                  {customMetrics && (
+                    <button
+                      onClick={() => setModelMode('custom')}
+                      className="bg-[#059669] px-4 py-2 text-sm font-semibold text-white"
+                    >
+                      Use Custom · {customMetrics.roc_auc.toFixed(3)} AUC
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setModelMode('base')}
+                    className="border border-[#09090B] px-4 py-2 text-sm"
+                  >
+                    Use Base Telco Model
+                  </button>
+                </div>
+
+                {training && (
+                  <div className="space-y-1">
+                    <div className="h-1.5 w-full overflow-hidden bg-zinc-200">
+                      <div
+                        className="h-full bg-[#059669] transition-all"
+                        style={{ width: `${trainingProgress}%` }}
+                      />
+                    </div>
+                    <p className="font-mono text-[11px] text-zinc-600">
+                      {trainingStage}
+                    </p>
+                  </div>
+                )}
+
+                {customMetrics?.baselines && (
+                  <div className="overflow-x-auto rounded border border-zinc-200 bg-white">
+                    <table className="w-full text-left text-[11px]">
+                      <thead className="bg-[#F7F7F5] font-mono text-[10px] uppercase text-zinc-600">
+                        <tr>
+                          <th className="px-3 py-2">Model ({customMetrics.split_type})</th>
+                          <th>ROC-AUC</th>
+                          <th>PR-AUC</th>
+                          <th>Brier ↓</th>
+                          <th>ECE ↓</th>
+                          <th>Lift</th>
+                          <th>F1</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {customMetrics.baselines.map((b) => (
+                          <tr key={b.name} className="border-t border-zinc-100">
+                            <td className="px-3 py-2 font-medium">{b.name}</td>
+                            <td className="font-mono">{b.roc_auc.toFixed(3)}</td>
+                            <td className="font-mono">{b.pr_auc.toFixed(3)}</td>
+                            <td className="font-mono">{b.brier_score.toFixed(4)}</td>
+                            <td className="font-mono">{b.ece.toFixed(4)}</td>
+                            <td className="font-mono">{b.top_decile_lift.toFixed(2)}×</td>
+                            <td className="font-mono">{b.f1.toFixed(3)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
               {trainingWarning && (
                 <p className="mt-3 text-xs text-amber-700">{trainingWarning}</p>

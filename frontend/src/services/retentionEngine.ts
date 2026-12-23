@@ -17,6 +17,8 @@ export interface ScoredCustomer {
   PaymentMethod: string
   churn_probability: number
   top_risk_reasons: string[]
+  confidence_tier?: 'High' | 'Medium' | 'Low'
+  has_billing_issue?: boolean
 }
 
 export type CohortGroup = 'offered' | 'holdout'
@@ -80,7 +82,11 @@ function assignOffer(
   let offerCost = 0
   let saveRate = 0
 
-  if (
+  if (customer.has_billing_issue && probability >= 0.3) {
+    offerName = 'Involuntary / Dunning Recovery'
+    offerCost = 0
+    saveRate = policy.assumedSaveRates.concierge
+  } else if (
     probability >= threshold &&
     monthlyCharges >= 70 &&
     customer.TechSupport === 'No'
@@ -240,9 +246,12 @@ export function validateGuardrails(
   const maxPct = policy.maxDiscountPct
 
   const unauthorizedDiscount =
-    ['Onboarding Guide', 'Concierge Support', 'No Offer / Protect Margin'].includes(
-      assignedOffer,
-    ) &&
+    [
+      'Onboarding Guide',
+      'Concierge Support',
+      'Involuntary / Dunning Recovery',
+      'No Offer / Protect Margin',
+    ].includes(assignedOffer) &&
     (/\bdiscount\b/.test(text) ||
       /\b\d+(?:\.\d+)?%\s*(?:off|discount)\b/.test(text))
   checks.push({
