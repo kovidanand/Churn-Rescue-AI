@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { DashboardShell } from './components/DashboardShell'
-import { useAuth } from './context/AuthContext'
+import { useAuth } from './context/authUtils'
 import { AuthPage } from './pages/AuthPage'
 import { LandingPage } from './pages/LandingPage'
 

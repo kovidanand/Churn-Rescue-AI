@@ -47,10 +47,11 @@ export function DatasetSwitcher({
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={`Switch dataset, currently ${activeName} with ${activeRows.toLocaleString()} rows`}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 items-center gap-2 border border-[#09090B] bg-white px-3 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B]"
+        className="inline-flex min-h-11 max-w-[155px] items-center gap-1.5 border border-[#09090B] bg-white px-2.5 py-2 font-mono text-[10px] uppercase tracking-wider text-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#09090B] sm:max-w-none sm:gap-2 sm:px-3"
       >
-        {activeName} · {activeRows.toLocaleString()} <ChevronDown size={13} />
+        <span className="truncate">{activeName} · {activeRows.toLocaleString()}</span> <ChevronDown size={13} className="shrink-0" aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -68,7 +69,7 @@ export function DatasetSwitcher({
               onClick={() => choose(choice)}
               className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-[#09090B]"
             >
-              {label} <span className="font-mono text-xs text-zinc-500">{count}</span>
+              {label} <span className="font-mono text-xs text-zinc-600">{count}</span>
             </button>
           ))}
           <button

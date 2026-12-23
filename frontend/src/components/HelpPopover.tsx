@@ -11,11 +11,15 @@ export function HelpPopover({
   const [open, setOpen] = useState(false)
   const id = useId()
   const root = useRef<HTMLSpanElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!open) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+      if (event.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
     }
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false)
@@ -31,6 +35,7 @@ export function HelpPopover({
   return (
     <span ref={root} className="relative inline-flex">
       <button
+        ref={trigger}
         type="button"
         aria-label={`Explain ${label}`}
         aria-expanded={open}

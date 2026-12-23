@@ -7,7 +7,7 @@ import {
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BrandLogo } from '../components/BrandLogo'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/authUtils'
 
 type AuthPageProps = {
   mode: 'signin' | 'signup'
@@ -106,11 +106,11 @@ export function AuthPage({ mode }: AuthPageProps) {
           <h2 className="mt-3 text-2xl font-semibold text-[#09090B]">
             {isSignUp ? 'Create your account' : 'Welcome back'}
           </h2>
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="mt-2 text-sm text-zinc-600">
             {isSignUp ? 'Start exploring profit-aware retention.' : 'Sign in to your retention workspace.'}
           </p>
 
-          <button onClick={handleGoogle} disabled={busy} className="mt-7 flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60">
+          <button onClick={handleGoogle} disabled={busy} className="mt-7 flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-60">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5">
               <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.5-.2-2.2H12v4h5.4a4.6 4.6 0 0 1-2 3v2.5h3.3c1.9-1.8 2.9-4.4 2.9-7.3Z"/>
               <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.5c-.9.6-2.1 1-3.4 1a5.9 5.9 0 0 1-5.6-4.1H3v2.6A10 10 0 0 0 12 22Z"/>
@@ -120,23 +120,23 @@ export function AuthPage({ mode }: AuthPageProps) {
             Continue with Google
           </button>
 
-          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-slate-400">
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-wider text-zinc-600">
             <span className="h-px flex-1 bg-slate-200" />or continue with email<span className="h-px flex-1 bg-slate-200" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
-              <label className="block text-sm font-medium text-slate-700">Full name
-                <input required value={name} onChange={(event) => setName(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-emerald-500" />
+              <label className="block text-sm font-medium text-slate-800">Full name
+                <input required value={name} onChange={(event) => setName(event.target.value)} aria-invalid={Boolean(auth.error)} aria-describedby={auth.error ? 'auth-error' : undefined} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-emerald-600" />
               </label>
             )}
-            <label className="block text-sm font-medium text-slate-700">Email
-              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-emerald-500" />
+            <label className="block text-sm font-medium text-slate-800">Email
+              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} aria-invalid={Boolean(auth.error)} aria-describedby={auth.error ? 'auth-error' : undefined} className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-emerald-600" />
             </label>
-            <label className="block text-sm font-medium text-slate-700">Password
+            <label className="block text-sm font-medium text-slate-800">Password
               <div className="relative mt-1.5">
-                <input required minLength={6} type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-10 outline-none focus:border-emerald-500" />
-                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-2.5 text-slate-400" aria-label="Toggle password visibility">
+                <input required minLength={6} type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={Boolean(auth.error)} aria-describedby={auth.error ? 'auth-error' : undefined} className="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-10 outline-none focus:border-emerald-600" />
+                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-2 top-1.5 flex h-8 w-8 items-center justify-center text-zinc-600" aria-label={showPassword ? 'Hide password' : 'Show password'}>
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
@@ -144,14 +144,14 @@ export function AuthPage({ mode }: AuthPageProps) {
 
             {!isSignUp && (
               <div className="flex items-center justify-between text-xs">
-                <button type="button" onClick={handleReset} disabled={!email || cooldown > 0} className="font-medium text-emerald-700 disabled:text-slate-400">
+                <button type="button" onClick={handleReset} disabled={!email || cooldown > 0} className="font-medium text-emerald-700 disabled:text-zinc-500">
                   {cooldown > 0 ? `Resend in ${cooldown}s` : 'Forgot password?'}
                 </button>
                 {resetSent && <span className="text-emerald-700">Reset email sent.</span>}
               </div>
             )}
 
-            {auth.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{auth.error}</p>}
+            {auth.error && <p id="auth-error" role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{auth.error}</p>}
 
             <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F172A] px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60">
               {busy ? <LoaderCircle size={17} className="animate-spin" /> : null}
@@ -159,7 +159,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-6 text-center text-sm text-zinc-600">
             {isSignUp ? 'Already have an account?' : 'New to ChurnGuard?'}{' '}
             <Link to={isSignUp ? '/signin' : '/signup'} className="font-semibold text-emerald-700">
               {isSignUp ? 'Sign in' : 'Create account'}

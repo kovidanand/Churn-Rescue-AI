@@ -5,7 +5,7 @@ import {
   Upload,
   XCircle,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   autoMapColumns,
   parseRawData,
@@ -45,6 +45,7 @@ export interface DatasetApply {
 interface Props {
   onClose: () => void
   onApply: (dataset: DatasetApply) => void
+  onToast?: (message: string) => void
   activeName?: string
   activeRows?: number
 }
@@ -135,9 +136,11 @@ function toScoredCustomer(
 export function DataConnectionWorkspace({
   onClose,
   onApply,
+  onToast,
   activeName,
   activeRows,
 }: Props) {
+  const previousFocus = useRef<HTMLElement | null>(null)
   const [method, setMethod] = useState<ConnectionMethod>('upload')
   const [step, setStep] = useState(1)
   const [rawData, setRawData] = useState<RawDataResult | null>(null)
@@ -168,11 +171,18 @@ export function DataConnectionWorkspace({
   }, [])
 
   useEffect(() => {
+    previousFocus.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
     const close = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', close)
-    return () => window.removeEventListener('keydown', close)
+    return () => {
+      window.removeEventListener('keydown', close)
+      previousFocus.current?.focus()
+    }
   }, [onClose])
 
   const currentWeights =
@@ -234,10 +244,11 @@ export function DataConnectionWorkspace({
       const parsed = parseRawData(text, 'Live HTTPS endpoint', format)
       if (!parsed.result) throw new Error(parsed.errors[0]?.message)
       applyRawData(parsed.result)
+      onToast?.(`Synced ${parsed.result.rows.length} rows from endpoint`)
     } catch (reason) {
-      setError(
-        `${(reason as Error).message}. If the browser blocks this request, the endpoint needs CORS enabled or use the CSV/JSON bridge.`,
-      )
+      const message = `${(reason as Error).message}. If the browser blocks this request, the endpoint needs CORS enabled or use the CSV/JSON bridge.`
+      setError(message)
+      onToast?.('HTTPS endpoint sync failed')
     } finally {
       setBusy(false)
     }
@@ -300,6 +311,7 @@ export function DataConnectionWorkspace({
       setCustomMetrics(result.metrics)
       setModelMode('custom')
       setTrainingWarning(result.warning ?? '')
+      onToast?.(`Custom model trained (${result.metrics.roc_auc.toFixed(3)} AUC)`)
     } catch (reason) {
       setError((reason as Error).message)
     } finally {
@@ -353,16 +365,16 @@ export function DataConnectionWorkspace({
           </div>
           <div className="flex items-center gap-3">
             {rawData ? (
-              <span className="font-mono text-[10px] uppercase text-slate-500">
+              <span className="hidden font-mono text-[10px] uppercase text-zinc-600 sm:inline">
                 {rawData.sourceName} · {rawData.rows.length} rows
               </span>
             ) : activeName ? (
-              <span className="font-mono text-[10px] uppercase text-slate-500">
+              <span className="hidden font-mono text-[10px] uppercase text-zinc-600 sm:inline">
                 {activeName} · {activeRows ?? 0} rows
               </span>
             ) : null}
-            <button onClick={onClose} aria-label="Close connection workspace">
-              <XCircle size={22} />
+            <button onClick={onClose} aria-label="Close connection workspace" className="min-h-11 min-w-11">
+              <XCircle className="mx-auto" size={22} />
             </button>
           </div>
         </header>
@@ -453,11 +465,14 @@ export function DataConnectionWorkspace({
                       value={endpoint}
                       onChange={(event) => setEndpoint(event.target.value)}
                       placeholder="https://...supabase.co/rest/v1/customers"
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={error ? 'connector-error' : undefined}
                       className="mt-2 w-full border border-zinc-300 p-3 text-sm"
                     />
                   </label>
                   <div className="mt-4 grid gap-3 md:grid-cols-[140px_1fr]">
                     <select
+                      aria-label="Authentication header type"
                       value={authMode}
                       onChange={(event) =>
                         setAuthMode(event.target.value as 'Bearer' | 'apikey')
@@ -468,6 +483,7 @@ export function DataConnectionWorkspace({
                       <option>apikey</option>
                     </select>
                     <input
+                      aria-label="Optional read-only API key or Bearer token"
                       value={authHeader}
                       onChange={(event) => setAuthHeader(event.target.value)}
                       placeholder="Optional read-only API key / Bearer token (memory only)"
@@ -478,11 +494,11 @@ export function DataConnectionWorkspace({
                   <button
                     onClick={() => void syncEndpoint()}
                     disabled={busy}
-                    className="mt-4 bg-[#09090B] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
+                    className="mt-4 min-h-11 bg-[#09090B] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50"
                   >
                     {busy ? 'Syncing…' : 'Sync Now'}
                   </button>
-                  <p className="mt-4 text-xs leading-5 text-slate-500">
+                  <p className="mt-4 text-xs leading-5 text-zinc-600">
                     Credentials stay in memory only and are never written to
                     Firestore or localStorage. CORS must be enabled by the
                     endpoint.
@@ -534,6 +550,7 @@ export function DataConnectionWorkspace({
                   </p>
                 </div>
                 <select
+                  aria-label="Business industry"
                   value={industry}
                   onChange={(event) =>
                     setIndustry(event.target.value as IndustryLabel)
@@ -666,7 +683,7 @@ export function DataConnectionWorkspace({
           )}
 
           {error && (
-            <p className="mt-5 border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+            <p id="connector-error" role="alert" className="mt-5 border border-red-300 bg-red-50 p-4 text-sm text-red-700">
               {error}
             </p>
           )}

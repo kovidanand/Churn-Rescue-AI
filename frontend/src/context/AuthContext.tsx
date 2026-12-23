@@ -9,57 +9,25 @@ import {
   type User,
 } from 'firebase/auth'
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react'
 import { auth, googleProvider } from '../services/firebase'
-
-type AuthContextValue = {
-  user: User | null
-  loading: boolean
-  error: string
-  signUpWithEmail: (name: string, email: string, password: string) => Promise<void>
-  signInWithEmail: (email: string, password: string) => Promise<void>
-  signInWithGoogle: () => Promise<void>
-  resetPassword: (email: string) => Promise<void>
-  logout: () => Promise<void>
-  clearError: () => void
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
-
-export function authErrorMessage(error: unknown): string {
-  const code =
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    typeof error.code === 'string'
-      ? error.code
-      : ''
-  const messages: Record<string, string> = {
-    'auth/email-already-in-use': 'An account with this email already exists.',
-    'auth/invalid-credential': 'Email or password is incorrect.',
-    'auth/weak-password': 'Use at least 6 characters for your password.',
-    'auth/popup-closed-by-user': 'Google sign-in was closed before completion.',
-    'auth/too-many-requests': 'Too many attempts. Please wait and try again.',
-  }
-  return messages[code] ?? 'Authentication failed. Please try again.'
-}
+import {
+  AuthContext,
+  authErrorMessage,
+  type AuthContextValue,
+} from './authUtils'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => Boolean(auth))
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false)
-      return
-    }
+    if (!auth) return
     return onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser)
       setLoading(false)
@@ -115,10 +83,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be used inside AuthProvider')
-  return context
 }

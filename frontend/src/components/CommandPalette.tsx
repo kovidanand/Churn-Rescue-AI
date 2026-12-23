@@ -28,35 +28,39 @@ const commands: Array<{ id: CommandAction; label: string; hint: string }> = [
   { id: 'sign-out', label: 'Sign out', hint: 'Account' },
 ]
 
-export function CommandPalette({
-  open,
+function CommandPaletteDialog({
   onClose,
   onAction,
 }: {
-  open: boolean
   onClose: () => void
   onAction: (action: CommandAction) => void
 }) {
   const [query, setQuery] = useState('')
   const input = useRef<HTMLInputElement>(null)
+  const previousFocus = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
-    if (open) {
-      setQuery('')
-      window.setTimeout(() => input.current?.focus(), 0)
+    previousFocus.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    input.current?.focus()
+    return () => {
+      previousFocus.current?.focus()
     }
-  }, [open])
+  }, [])
 
   useEffect(() => {
-    if (!open) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onClose()
+      }
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [open, onClose])
+  }, [onClose])
 
-  if (!open) return null
   const filtered = commands.filter((command) =>
     command.label.toLowerCase().includes(query.toLowerCase()),
   )
@@ -66,24 +70,28 @@ export function CommandPalette({
       role="dialog"
       aria-modal="true"
       aria-label="Command palette"
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-[#09090B]/50 p-4 pt-[12vh]"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-[#09090B]/50 p-4 pt-[10vh]"
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="w-full max-w-xl border border-[#09090B] bg-[#F7F7F5] shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-[#09090B] px-4">
-          <Search size={18} />
+      <div className="max-h-[85vh] w-full max-w-xl overflow-y-auto border border-[#09090B] bg-[#F7F7F5] shadow-2xl">
+        <div className="sticky top-0 flex items-center gap-3 border-b border-[#09090B] bg-[#F7F7F5] px-4">
+          <Search size={18} aria-hidden="true" />
           <input
             ref={input}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Search commands"
             placeholder="Search commands…"
-            className="min-h-14 flex-1 bg-transparent text-sm outline-none"
+            className="min-h-14 flex-1 bg-transparent text-sm text-[#09090B] outline-none placeholder:text-zinc-600"
           />
-          <button onClick={onClose} aria-label="Close command palette" className="min-h-11 min-w-11">
-            <X size={18} />
+          <button
+            onClick={onClose}
+            aria-label="Close command palette"
+            className="min-h-11 min-w-11"
+          >
+            <X size={18} className="mx-auto" aria-hidden="true" />
           </button>
         </div>
         <div className="max-h-[55vh] overflow-y-auto p-2">
@@ -94,10 +102,10 @@ export function CommandPalette({
                 onClose()
                 onAction(command.id)
               }}
-              className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm hover:bg-white focus-visible:outline-2 focus-visible:outline-[#09090B]"
+              className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm text-[#09090B] hover:bg-white focus-visible:outline-2 focus-visible:outline-[#09090B]"
             >
-              {command.label}
-              <span className="font-mono text-[10px] uppercase text-zinc-500">{command.hint}</span>
+              <span>{command.label}</span>
+              <span className="font-mono text-[10px] uppercase text-zinc-600">{command.hint}</span>
             </button>
           ))}
           {!filtered.length && (
@@ -107,4 +115,17 @@ export function CommandPalette({
       </div>
     </div>
   )
+}
+
+export function CommandPalette({
+  open,
+  onClose,
+  onAction,
+}: {
+  open: boolean
+  onClose: () => void
+  onAction: (action: CommandAction) => void
+}) {
+  if (!open) return null
+  return <CommandPaletteDialog onClose={onClose} onAction={onAction} />
 }
