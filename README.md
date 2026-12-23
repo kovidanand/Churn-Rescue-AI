@@ -36,7 +36,7 @@ ChurnGuard separates prediction from decision-making. The system estimates churn
 - Client-side CSV import for custom subscriber datasets
 - Firebase Authentication and Cloud Firestore persistence
 
-## Architecture
+## Architecture & Data Privacy
 
 ```text
 Offline Python ML Pipeline
@@ -48,14 +48,15 @@ Offline Python ML Pipeline
 Firebase Spark (Free Tier)
   Firebase Hosting
     -> React + TypeScript + Tailwind SPA
-    -> static scored_customers.json + metrics.json
-    -> browser CSV parser + custom dataset state
+    -> static model_weights.json + metrics.json
+    -> browser inference, universal mapping, custom retraining
 
   Firebase Authentication
     -> email/password, Google, password reset
 
   Cloud Firestore
-    -> campaign approval/dismissal audit trail
+    -> per-user campaign approval/dismissal audit trail
+    -> per-user source metadata (no auth tokens or DB passwords)
     -> localStorage fallback for restricted permissions
 
 Client-side Decision Engine
@@ -65,7 +66,18 @@ Client-side Decision Engine
   -> human approval before campaign logging
 ```
 
-The live application has no external application backend. The Python pipeline remains in the repository for offline reproducibility and model development.
+The live application has no external application backend. `model_weights.json`
+contains the fitted Logistic Regression intercept, coefficients, exact scaler
+means/scales, one-hot categories, and neutral baseline defaults. The browser
+performs the same StandardScaler, one-hot, linear-logit, and sigmoid math
+without sending customer rows to a server.
+
+Private PostgreSQL, MySQL, Snowflake, and BigQuery databases should not be
+contacted from browser JavaScript over raw SQL ports. Run a read-only query in
+a secure environment with the included Python extraction bridge, then upload
+the resulting CSV/JSON feed. Alternatively, expose a read-only HTTPS REST
+endpoint with CORS enabled. API keys and Bearer tokens are held in memory only
+and are never persisted to Firestore or localStorage.
 
 ## 4-Segment Profit-Aware Offer Router
 
@@ -86,20 +98,29 @@ net_expected_profit =
   expected_6m_saved_revenue − offer_cost
 ```
 
-## CSV Import
+## Universal Data Connections
 
-Authenticated workspace users can import a custom subscriber dataset directly in the browser. The required columns are:
+Authenticated workspace users can connect raw CSV/JSON files, published
+Google Sheets CSV URLs, Supabase REST URLs, or JSON REST APIs. The universal
+schema mapper detects common aliases and lets users adjust mappings manually.
+The workspace previews five live predictions and their actual model-driven risk
+reasons before applying a dataset.
 
-```text
-customer_id
-monthly_charges
-tenure_months
-contract
-churn_probability
-top_risk_reasons
-```
+Existing scored exports can use their `churn_probability` column. Unscored
+exports are scored by the real base Logistic Regression model in-browser.
 
-The browser parser validates required headers, numeric ranges, integer tenure, duplicate IDs, and malformed rows. Valid imports immediately replace the active workspace dataset across ROI, routing, queue, and outreach. Users can reset to the bundled Telco dataset at any time.
+### Base Transfer Scoring vs. Custom Retraining
+
+- **Use Base Transfer Scoring** when historical churn labels are unavailable,
+  when testing a new industry, or when the mapped schema has limited coverage.
+  It applies the trained Telco model to the mapped fields and imputes neutral
+  baseline values for unmapped fields.
+- **Use In-Browser Custom Retraining** when the connected data contains a binary
+  historical churn column (`0/1`, `true/false`, `yes/no`, or churned/active).
+  ChurnGuard creates a deterministic stratified 80/20 holdout, trains a
+  lightweight L2 Logistic Regression model, and reports ROC-AUC, precision,
+  recall, sample size, and positive rate. The custom model can be compared
+  with the base model and switched without a server.
 
 ## Guardrails & Human-in-the-Loop Safety
 

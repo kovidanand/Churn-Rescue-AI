@@ -1,10 +1,12 @@
 import {
   addDoc,
   collection,
+  doc,
   getDocs,
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   Timestamp,
 } from 'firebase/firestore'
 import { db } from './firebase'
@@ -62,6 +64,10 @@ let customersCache: ScoredCustomer[] | null = null
 let activeCustomers: ScoredCustomer[] | null = null
 let activeDatasetName = 'Telco'
 let activeDatasetRows = 7032
+let activeIndustry = 'Telecom'
+let activeCoveragePct = 100
+let activeModelName = 'Base Telco Model'
+let activeModelAuc = 0.8351
 let metricsCache: MetricsResponse | null = null
 
 async function loadJson<T>(path: string): Promise<T> {
@@ -86,44 +92,77 @@ async function getCustomers(): Promise<ScoredCustomer[]> {
 export function setCustomerDataset(
   customers: ScoredCustomer[],
   sourceName: string,
+  options: {
+    industry?: string
+    coveragePct?: number
+    modelName?: string
+    modelAuc?: number
+  } = {},
 ): void {
   activeCustomers = customers
   activeDatasetName = sourceName
   activeDatasetRows = customers.length
+  activeIndustry = options.industry ?? 'Custom'
+  activeCoveragePct = options.coveragePct ?? 100
+  activeModelName = options.modelName ?? 'Base Telco Model'
+  activeModelAuc = options.modelAuc ?? 0.8351
 }
 
 export function resetCustomerDataset(): void {
   activeCustomers = null
   activeDatasetName = 'Telco'
   activeDatasetRows = 7032
+  activeIndustry = 'Telecom'
+  activeCoveragePct = 100
+  activeModelName = 'Base Telco Model'
+  activeModelAuc = 0.8351
 }
 
 export function getDatasetSource(): {
   name: string
   rows: number
   isTelco: boolean
+  industry: string
+  coveragePct: number
+  modelName: string
+  modelAuc: number
 } {
   return {
     name: activeDatasetName,
     rows: activeDatasetRows,
     isTelco: activeCustomers === null,
+    industry: activeIndustry,
+    coveragePct: activeCoveragePct,
+    modelName: activeModelName,
+    modelAuc: activeModelAuc,
   }
 }
 
-function readLocalCampaigns(): CampaignRecord[] {
-  const raw = localStorage.getItem(LOCAL_CAMPAIGN_KEY)
+function readLocalCampaigns(uid?: string): CampaignRecord[] {
+  const key = uid
+    ? `${LOCAL_CAMPAIGN_KEY}_${uid}`
+    : LOCAL_CAMPAIGN_KEY
+  let raw = localStorage.getItem(key)
+  if (!raw && uid) {
+    raw = localStorage.getItem(LOCAL_CAMPAIGN_KEY)
+    if (raw) localStorage.setItem(key, raw)
+  }
   if (!raw) return []
-  const parsed = JSON.parse(raw) as unknown
-  if (!Array.isArray(parsed)) {
-    throw new Error('Local campaign history is invalid')
+  try {
+    const parsed = JSON.parse(raw) as unknown
+    return Array.isArray(parsed) ? parsed as CampaignRecord[] : []
+  } catch {
+    return []
   }
-  return parsed as CampaignRecord[]
 }
 
-function writeLocalCampaign(campaign: CampaignRecord): void {
-  const history = readLocalCampaigns()
+function writeLocalCampaign(campaign: CampaignRecord, uid?: string): void {
+  const history = readLocalCampaigns(uid)
   history.unshift(campaign)
-  localStorage.setItem(LOCAL_CAMPAIGN_KEY, JSON.stringify(history))
+  localStorage.setItem(
+    uid ? `${LOCAL_CAMPAIGN_KEY}_${uid}` : LOCAL_CAMPAIGN_KEY,
+    JSON.stringify(history),
+  )
 }
 
 export async function checkHealth(): Promise<{
@@ -158,7 +197,7 @@ export async function draftOutreach(
   if (!customer) throw new Error('Customer not found')
 
   const enriched = simulateBudget([customer], budget, threshold).customers[0]
-  const draft = draftRetentionEmail(enriched)
+  const draft = draftRetentionEmail(enriched, activeIndustry)
   return {
     customer_id: customerId,
     offer_name: enriched.offer_name,
@@ -170,15 +209,16 @@ export async function draftOutreach(
 
 export async function approveCampaign(
   payload: Omit<CampaignRecord, 'timestamp'>,
+  uid?: string,
 ): Promise<{ saved: boolean; campaign: CampaignRecord }> {
   const campaign: CampaignRecord = {
     ...payload,
     timestamp: new Date().toISOString(),
   }
 
-  if (db) {
+  if (db && uid) {
     try {
-      await addDoc(collection(db, 'campaigns'), {
+      await addDoc(collection(db, 'users', uid, 'campaigns'), {
         ...payload,
         timestamp: serverTimestamp(),
       })
@@ -188,15 +228,18 @@ export async function approveCampaign(
     }
   }
 
-  writeLocalCampaign(campaign)
+  writeLocalCampaign(campaign, uid)
   return { saved: true, campaign }
 }
 
-export async function getCampaignHistory(): Promise<CampaignRecord[]> {
-  if (db) {
+export async function getCampaignHistory(uid?: string): Promise<CampaignRecord[]> {
+  if (db && uid) {
     try {
       const snapshot = await getDocs(
-        query(collection(db, 'campaigns'), orderBy('timestamp', 'desc')),
+        query(
+          collection(db, 'users', uid, 'campaigns'),
+          orderBy('timestamp', 'desc'),
+        ),
       )
       return snapshot.docs.map((document) => {
         const data = document.data() as Omit<CampaignRecord, 'timestamp'> & {
@@ -215,7 +258,32 @@ export async function getCampaignHistory(): Promise<CampaignRecord[]> {
     }
   }
 
-  return readLocalCampaigns()
+  return readLocalCampaigns(uid)
+}
+
+export interface SourceMetadata {
+  source_name: string
+  industry: string
+  row_count: number
+  mapping_config: Record<string, string>
+  model_summary: {
+    name: string
+    auc: number
+  }
+  https_url?: string
+  updated_at: string
+}
+
+export async function saveSourceMetadata(
+  uid: string,
+  sourceId: string,
+  metadata: SourceMetadata,
+): Promise<void> {
+  if (!db) return
+  await setDoc(doc(db, 'users', uid, 'sources', sourceId), {
+    ...metadata,
+    updated_at: serverTimestamp(),
+  })
 }
 
 export const api = {
@@ -225,6 +293,7 @@ export const api = {
   draftOutreach,
   approveCampaign,
   campaignHistory: getCampaignHistory,
+  saveSourceMetadata,
   setCustomerDataset,
   resetCustomerDataset,
   getDatasetSource,

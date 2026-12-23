@@ -59,8 +59,8 @@ export function LandingPage() {
                 Stop Paying Customers Who Were Never Leaving.
               </h1>
               <p className="mt-8 max-w-2xl text-base leading-7 text-zinc-600 md:text-lg">
-                Calibrated churn probability meets unit economics. Allocate retention spend only to persuadable customers,
-                then approve guardrail-checked outreach with humans in control.
+                Connect raw customer data from any subscription business. ChurnGuard maps your columns,
+                scores churn in the browser, and allocates retention spend only to profitable actions.
               </p>
               <button onClick={() => navigate(user ? '/app' : '/signup')} className="mt-8 rounded-none bg-[#09090B] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#059669]">
                 Launch Workspace <ArrowRight className="ml-1 inline h-4 w-4" />
@@ -140,17 +140,20 @@ export function LandingPage() {
           </div>
 
           <div className="p-7">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">04 / Data Ingestion</p>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">From signal to queue.</h2>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-zinc-500">04 / Universal Connections</p>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight">Bring your own customer data.</h2>
             <div className="mt-7 space-y-3 font-mono text-xs">
-              {['Stripe / Billing', 'HubSpot / CRM', 'Zendesk'].map((item) => (
+              {['CSV / JSON Upload', 'Google Sheets / Supabase', 'HTTPS REST API'].map((item) => (
                 <div key={item} className="border border-zinc-300 px-4 py-3">{item}</div>
               ))}
               <div className="text-center text-zinc-400">↓</div>
-              <div className="bg-[#059669] px-4 py-3 font-semibold text-white">Calibrated ML</div>
+              <div className="bg-[#059669] px-4 py-3 font-semibold text-white">Universal Schema Mapper</div>
               <div className="text-center text-zinc-400">↓</div>
-              <div className="border border-[#18181B] px-4 py-3 font-semibold">Retention Queue</div>
+              <div className="border border-[#18181B] px-4 py-3 font-semibold">In-Browser Model Scoring</div>
             </div>
+            <p className="mt-5 text-xs leading-5 text-zinc-500">
+              Optional custom training on historical labels. Zero database credentials stored.
+            </p>
           </div>
         </section>
       </main>

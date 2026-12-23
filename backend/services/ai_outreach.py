@@ -11,13 +11,22 @@ load_dotenv()
 
 
 def _fallback_template(
-    customer: dict[str, Any], assigned_offer: str
+    customer: dict[str, Any],
+    assigned_offer: str,
+    industry: str = "Telecom",
 ) -> str:
     reasons = ", ".join(str(reason) for reason in customer["top_risk_reasons"])
+    service_term = {
+        "B2B SaaS": "workspace",
+        "Fintech": "account",
+        "E-commerce / Subscription": "subscription",
+        "Telecom": "phone or internet service",
+        "Custom": "subscription",
+    }.get(industry, "subscription")
     return (
         "Subject: We would like to help you stay with us\n\n"
         "Hi there,\n\n"
-        "We noticed a few things that may be affecting your experience: "
+        f"We noticed a few things that may be affecting your {service_term}: "
         f"{reasons}. We would like to help with {assigned_offer}.\n\n"
         "Our team is here to listen and make your experience easier. "
         "Please reply if you would like to discuss the next steps.\n\n"
@@ -26,16 +35,19 @@ def _fallback_template(
 
 
 def draft_outreach_email(
-    customer: dict[str, Any], assigned_offer: str
+    customer: dict[str, Any],
+    assigned_offer: str,
+    industry: str = "Telecom",
 ) -> str:
     """Draft a concise email using Gemini, with a deterministic offline fallback."""
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        return _fallback_template(customer, assigned_offer)
+        return _fallback_template(customer, assigned_offer, industry)
 
     reasons = ", ".join(str(reason) for reason in customer["top_risk_reasons"])
     prompt = (
         "Draft a concise, empathetic retention email. "
+        f"Write for a {industry} company. "
         "Use only these customer risk reasons: "
         f"{reasons}. Assign this offer exactly as written: {assigned_offer}. "
         "Do not invent discounts, refunds, guarantees, benefits, or customer details. "
@@ -54,7 +66,7 @@ def draft_outreach_email(
     except Exception:
         pass
 
-    return _fallback_template(customer, assigned_offer)
+    return _fallback_template(customer, assigned_offer, industry)
 
 
 def validate_guardrails(email_text: str, assigned_offer: str) -> dict[str, Any]:

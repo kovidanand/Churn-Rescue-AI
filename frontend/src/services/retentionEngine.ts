@@ -242,12 +242,23 @@ export function validateGuardrails(
 
 export function draftRetentionEmail(
   customer: EnrichedCustomer,
+  industry = 'Telecom',
 ): { subject: string; body: string; guardrails: GuardrailResult } {
   const reasons = customer.top_risk_reasons.join(', ')
+  const serviceTerm =
+    industry === 'B2B SaaS'
+      ? 'workspace'
+      : industry === 'Fintech'
+        ? 'account'
+        : industry === 'E-commerce / Subscription'
+          ? 'subscription'
+          : industry === 'Telecom'
+            ? 'phone or internet service'
+            : 'subscription'
   const subject = 'We would like to help you stay with us'
   const body =
     `Hi there,\n\n` +
-    `We noticed a few things that may be affecting your experience: ${reasons}. ` +
+    `We noticed a few things that may be affecting your ${serviceTerm}: ${reasons}. ` +
     `We would like to help with ${customer.offer_name}.\n\n` +
     `Our team is here to listen and make your experience easier. ` +
     `Please reply if you would like to discuss the next steps.\n\n` +

@@ -1,11 +1,10 @@
 import {
   CheckCircle2,
   CircleAlert,
-  Download,
+  Database,
   Mail,
   Search,
   TrendingUp,
-  Upload,
   XCircle,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
@@ -31,10 +30,9 @@ import {
 import { BrandLogo } from './components/BrandLogo'
 import { useAuth } from './context/AuthContext'
 import {
-  parseCustomerCsv,
-  SAMPLE_CSV,
-  type CsvImportError,
-} from './services/csvImport'
+  DataConnectionWorkspace,
+  type DatasetApply,
+} from './components/DataConnectionWorkspace'
 
 type Tab = 'roi' | 'queue' | 'evaluation'
 
@@ -95,8 +93,7 @@ function App() {
   const [error, setError] = useState('')
   const [roiLoading, setRoiLoading] = useState(true)
   const [metricsLoading, setMetricsLoading] = useState(false)
-  const [importOpen, setImportOpen] = useState(false)
-  const [importErrors, setImportErrors] = useState<CsvImportError[]>([])
+  const [connectOpen, setConnectOpen] = useState(false)
   const [datasetSource, setDatasetSource] = useState(
     api.getDatasetSource(),
   )
@@ -122,14 +119,17 @@ function App() {
   useEffect(() => {
     if (tab !== 'evaluation') return
     setMetricsLoading(true)
-    Promise.all([api.metrics(), api.campaignHistory()])
+    Promise.all([
+      api.metrics(),
+      api.campaignHistory(auth.user?.uid),
+    ])
       .then(([metricsData, historyData]) => {
         setMetrics(metricsData)
         setHistory(historyData)
       })
       .catch((reason: Error) => setError(reason.message))
       .finally(() => setMetricsLoading(false))
-  }, [tab])
+  }, [tab, auth.user?.uid])
 
   const selected = roi?.customers.find(
     (customer) => customer.customerID === selectedId,
@@ -210,7 +210,7 @@ function App() {
         offer_name: selected.offer_name,
         email_body: emailBody,
         analyst_email: auth.user?.email ?? '',
-      })
+      }, auth.user?.uid)
       showToast(
         decision === 'approved'
           ? 'Campaign approved and logged'
@@ -221,28 +221,39 @@ function App() {
     }
   }
 
-  const handleCsvImport = async (file: File) => {
-    setImportErrors([])
-    if (!file.name.toLowerCase().endsWith('.csv')) {
-      setImportErrors([{ row: 1, message: 'Select a .csv file.' }])
-      return
-    }
-    try {
-      const parsed = parseCustomerCsv(await file.text(), file.name)
-      if (!parsed.result) {
-        setImportErrors(parsed.errors)
-        return
+  const handleDatasetApply = async (dataset: DatasetApply) => {
+    api.setCustomerDataset(dataset.customers, dataset.sourceName, {
+      industry: dataset.industry,
+      coveragePct: dataset.coveragePct,
+      modelName: dataset.modelName,
+      modelAuc: dataset.modelAuc,
+    })
+    setDatasetSource(api.getDatasetSource())
+    setSelectedId('')
+    setDatasetVersion((version) => version + 1)
+    setConnectOpen(false)
+    showToast(`${dataset.sourceName} connected`)
+
+    if (auth.user?.uid) {
+      try {
+        const sourceId = dataset.sourceName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+        await api.saveSourceMetadata(auth.user.uid, sourceId || 'source', {
+          source_name: dataset.sourceName,
+          industry: dataset.industry,
+          row_count: dataset.rowCount,
+          mapping_config: dataset.mapping,
+          model_summary: {
+            name: dataset.modelName,
+            auc: dataset.modelAuc,
+          },
+          updated_at: '',
+        })
+      } catch {
+        setError('Dataset connected, but source metadata could not be saved.')
       }
-      api.setCustomerDataset(parsed.result.customers, parsed.result.sourceName)
-      setDatasetSource(api.getDatasetSource())
-      setSelectedId('')
-      setDatasetVersion((version) => version + 1)
-      setImportOpen(false)
-      showToast(`${parsed.result.sourceName} imported`)
-    } catch (reason) {
-      setImportErrors([
-        { row: 1, message: (reason as Error).message },
-      ])
     }
   }
 
@@ -251,7 +262,6 @@ function App() {
     setDatasetSource(api.getDatasetSource())
     setSelectedId('')
     setDatasetVersion((version) => version + 1)
-    setImportErrors([])
   }
 
   return (
@@ -267,12 +277,26 @@ function App() {
                 ? `Telco · ${datasetSource.rows.toLocaleString()} rows`
                 : `${datasetSource.name} · ${datasetSource.rows} rows`}
             </span>
+            <span className="hidden rounded-full border border-[#E4E4E7] bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-600 md:inline-flex">
+              {datasetSource.modelName} · {datasetSource.modelAuc.toFixed(4)} AUC
+            </span>
+            <span className="hidden rounded-full border border-[#E4E4E7] bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-600 lg:inline-flex">
+              {datasetSource.coveragePct}% schema coverage
+            </span>
             <button
-              onClick={() => setImportOpen(true)}
+              onClick={() => setConnectOpen(true)}
               className="inline-flex items-center gap-2 border border-[#09090B] bg-white px-3 py-2 text-xs font-semibold transition hover:bg-[#09090B] hover:text-white"
             >
-              <Upload size={14} /> Import CSV
+              <Database size={14} /> Connect Data
             </button>
+            {!datasetSource.isTelco && (
+              <button
+                onClick={resetDataset}
+                className="hidden text-xs font-semibold underline md:inline"
+              >
+                Base Telco
+              </button>
+            )}
             <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium ${healthy ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
               <span className={`h-2 w-2 rounded-full ${healthy ? 'bg-emerald-500' : 'bg-red-500'}`} />
               Backend {healthy === null ? 'Checking' : healthy ? 'Healthy' : 'Offline'}
@@ -303,58 +327,13 @@ function App() {
         </nav>
       </header>
 
-      {importOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#09090B]/40 p-4">
-          <section role="dialog" aria-modal="true" aria-label="Import CSV" className="w-full max-w-xl border border-[#09090B] bg-[#F7F7F5] p-6 shadow-2xl">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#059669]">Workspace Data / CSV Import</p>
-                <h2 className="mt-2 text-xl font-semibold">Import subscriber dataset</h2>
-              </div>
-              <button onClick={() => setImportOpen(false)} aria-label="Close import dialog" className="p-1 hover:bg-zinc-200"><XCircle size={20} /></button>
-            </div>
-            <p className="mt-4 text-sm leading-6 text-slate-600">
-              Required columns: <span className="font-mono text-xs">customer_id, monthly_charges, tenure_months, contract, churn_probability, top_risk_reasons</span>.
-            </p>
-            <div className="mt-5 flex items-center justify-between border border-[#E4E4E7] bg-white p-4">
-              <span className="text-sm font-medium">Need a starter file?</span>
-              <a
-                href={`data:text/csv;charset=utf-8,${encodeURIComponent(SAMPLE_CSV)}`}
-                download="churnguard_sample.csv"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#059669] hover:underline"
-              >
-                <Download size={15} /> Download Sample CSV
-              </a>
-            </div>
-            <label className="mt-5 block border border-dashed border-[#09090B] bg-white p-6 text-center text-sm font-medium">
-              Choose .csv file
-              <input type="file" accept=".csv,text/csv" onChange={(event) => {
-                const file = event.target.files?.[0]
-                if (file) void handleCsvImport(file)
-              }} className="mt-3 block w-full text-xs" />
-            </label>
-            {importErrors.length > 0 && (
-              <div className="mt-4 border border-red-300 bg-red-50 p-4">
-                <p className="text-sm font-semibold text-red-700">Import validation failed</p>
-                <ul className="mt-2 space-y-1 text-xs text-red-700">
-                  {importErrors.slice(0, 8).map((error, index) => (
-                    <li key={`${error.row}-${index}`}>Row {error.row}: {error.message}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            <div className="mt-5 flex items-center justify-between border-t border-[#E4E4E7] pt-5">
-              <span className="font-mono text-xs text-slate-500">
-                Active: {datasetSource.isTelco ? 'Telco · 7,032 rows' : `${datasetSource.name} · ${datasetSource.rows} rows`}
-              </span>
-              {!datasetSource.isTelco && (
-                <button onClick={resetDataset} className="text-xs font-semibold underline hover:text-[#059669]">
-                  Reset to Telco Dataset (7,032 rows)
-                </button>
-              )}
-            </div>
-          </section>
-        </div>
+      {connectOpen && (
+        <DataConnectionWorkspace
+          onClose={() => setConnectOpen(false)}
+          onApply={(dataset) => void handleDatasetApply(dataset)}
+          activeName={datasetSource.name}
+          activeRows={datasetSource.rows}
+        />
       )}
 
       <main className="mx-auto max-w-[1500px] px-6 py-8">
