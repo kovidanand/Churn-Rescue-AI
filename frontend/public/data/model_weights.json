@@ -1,12 +1,23 @@
 {
   "model_type": "logistic_regression",
-  "version": "telco-v1",
+  "version": "telco-v2-engineered",
   "source": "backend/ml/artifacts/model.joblib",
+  "engineered_features": [
+    "avg_charge_ratio",
+    "services_count",
+    "tenure_bucket",
+    "is_auto_pay",
+    "is_new_monthly"
+  ],
   "feature_names": [
     "numeric__SeniorCitizen",
     "numeric__tenure",
     "numeric__MonthlyCharges",
     "numeric__TotalCharges",
+    "numeric__avg_charge_ratio",
+    "numeric__services_count",
+    "numeric__is_auto_pay",
+    "numeric__is_new_monthly",
     "categorical__gender_Female",
     "categorical__gender_Male",
     "categorical__Partner_No",
@@ -47,13 +58,21 @@
     "categorical__PaymentMethod_Bank transfer (automatic)",
     "categorical__PaymentMethod_Credit card (automatic)",
     "categorical__PaymentMethod_Electronic check",
-    "categorical__PaymentMethod_Mailed check"
+    "categorical__PaymentMethod_Mailed check",
+    "categorical__tenure_bucket_0-3m",
+    "categorical__tenure_bucket_13-24m",
+    "categorical__tenure_bucket_25m+",
+    "categorical__tenure_bucket_4-12m"
   ],
   "source_features": [
     "SeniorCitizen",
     "tenure",
     "MonthlyCharges",
     "TotalCharges",
+    "avg_charge_ratio",
+    "services_count",
+    "is_auto_pay",
+    "is_new_monthly",
     "gender",
     "Partner",
     "Dependents",
@@ -68,13 +87,18 @@
     "StreamingMovies",
     "Contract",
     "PaperlessBilling",
-    "PaymentMethod"
+    "PaymentMethod",
+    "tenure_bucket"
   ],
   "numeric_features": [
     "SeniorCitizen",
     "tenure",
     "MonthlyCharges",
-    "TotalCharges"
+    "TotalCharges",
+    "avg_charge_ratio",
+    "services_count",
+    "is_auto_pay",
+    "is_new_monthly"
   ],
   "categorical_features": [
     "gender",
@@ -91,28 +115,49 @@
     "StreamingMovies",
     "Contract",
     "PaperlessBilling",
-    "PaymentMethod"
+    "PaymentMethod",
+    "tenure_bucket"
   ],
   "numeric": {
     "SeniorCitizen": {
-      "mean": 0.16177777777777777,
-      "scale": 0.3682468308011104,
-      "default": 0.16240045506257111
+      "mean": 0.1621468124378816,
+      "scale": 0.36858543603093713,
+      "default": 0.1621468124378816
     },
     "tenure": {
-      "mean": 32.562311111111114,
-      "scale": 24.5402396436929,
-      "default": 32.421786120591584
+      "mean": 32.37114865824223,
+      "scale": 24.55773742286344,
+      "default": 32.37114865824223
     },
     "MonthlyCharges": {
-      "mean": 64.99931555555555,
-      "scale": 30.105965373777526,
-      "default": 64.79820819112628
+      "mean": 64.76169246059918,
+      "scale": 30.087910854936975,
+      "default": 64.76169246059918
     },
     "TotalCharges": {
-      "mean": 2301.83952,
-      "scale": 2275.383801039277,
-      "default": 2283.300440841866
+      "mean": 2279.7343035638223,
+      "scale": 2266.6335386271107,
+      "default": 2279.7343035638223
+    },
+    "avg_charge_ratio": {
+      "mean": 1.002307679762241,
+      "scale": 0.05124451950251062,
+      "default": 1.002307679762241
+    },
+    "services_count": {
+      "mean": 2.0379099815419566,
+      "scale": 1.8475505016147948,
+      "default": 2.0379099815419566
+    },
+    "is_auto_pay": {
+      "mean": 0.4353258554593213,
+      "scale": 0.4957996117666203,
+      "default": 0.4353258554593213
+    },
+    "is_new_monthly": {
+      "mean": 0.28311798949311373,
+      "scale": 0.4505132556523624,
+      "default": 0.28311798949311373
     }
   },
   "categorical": {
@@ -123,8 +168,8 @@
       ],
       "default": "Male",
       "reference_share": {
-        "Female": 0.4953071672354949,
-        "Male": 0.5046928327645052
+        "Female": 0.495243504188556,
+        "Male": 0.504756495811444
       }
     },
     "Partner": {
@@ -134,8 +179,8 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.5174914675767918,
-        "Yes": 0.4825085324232082
+        "No": 0.5169672014766434,
+        "Yes": 0.4830327985233565
       }
     },
     "Dependents": {
@@ -145,8 +190,8 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.7015073947667805,
-        "Yes": 0.2984926052332196
+        "No": 0.7004117563538265,
+        "Yes": 0.2995882436461735
       }
     },
     "PhoneService": {
@@ -156,8 +201,8 @@
       ],
       "default": "Yes",
       "reference_share": {
-        "No": 0.09670079635949944,
-        "Yes": 0.9032992036405005
+        "No": 0.09683373562402385,
+        "Yes": 0.9031662643759761
       }
     },
     "MultipleLines": {
@@ -168,9 +213,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.48137087599544937,
-        "No phone service": 0.09670079635949944,
-        "Yes": 0.42192832764505117
+        "No": 0.48132897912821243,
+        "No phone service": 0.09683373562402385,
+        "Yes": 0.42183728524776376
       }
     },
     "InternetService": {
@@ -181,9 +226,9 @@
       ],
       "default": "Fiber optic",
       "reference_share": {
-        "DSL": 0.3435722411831627,
-        "Fiber optic": 0.4402730375426621,
-        "No": 0.2161547212741752
+        "DSL": 0.34374556297032516,
+        "Fiber optic": 0.4395854039471816,
+        "No": 0.21666903308249325
       }
     },
     "OnlineSecurity": {
@@ -194,9 +239,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.49729806598407283,
-        "No internet service": 0.2161547212741752,
-        "Yes": 0.286547212741752
+        "No": 0.4966633536845094,
+        "No internet service": 0.21666903308249325,
+        "Yes": 0.2866676132329973
       }
     },
     "OnlineBackup": {
@@ -207,9 +252,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.43899317406143346,
-        "No internet service": 0.2161547212741752,
-        "Yes": 0.34485210466439137
+        "No": 0.43844952435041884,
+        "No internet service": 0.21666903308249325,
+        "Yes": 0.3448814425670879
       }
     },
     "DeviceProtection": {
@@ -220,9 +265,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.4399886234357224,
-        "No internet service": 0.2161547212741752,
-        "Yes": 0.3438566552901024
+        "No": 0.43944341899758627,
+        "No internet service": 0.21666903308249325,
+        "Yes": 0.3438875479199205
       }
     },
     "TechSupport": {
@@ -233,9 +278,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.4937428896473265,
-        "No internet service": 0.2161547212741752,
-        "Yes": 0.2901023890784983
+        "No": 0.4931137299446259,
+        "No internet service": 0.21666903308249325,
+        "Yes": 0.2902172369728809
       }
     },
     "StreamingTV": {
@@ -246,9 +291,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.39945961319681456,
-        "No internet service": 0.2161547212741752,
-        "Yes": 0.3843856655290102
+        "No": 0.3989777083629135,
+        "No internet service": 0.21666903308249325,
+        "Yes": 0.38435325855459324
       }
     },
     "StreamingMovies": {
@@ -259,9 +304,9 @@
       ],
       "default": "No",
       "reference_share": {
-        "No": 0.39547781569965873,
-        "No internet service": 0.2161547212741752,
-        "Yes": 0.3883674630261661
+        "No": 0.39542808462303,
+        "No internet service": 0.21666903308249325,
+        "Yes": 0.3879028822944768
       }
     },
     "Contract": {
@@ -272,9 +317,9 @@
       ],
       "default": "Month-to-month",
       "reference_share": {
-        "Month-to-month": 0.551052332195677,
-        "One year": 0.20932878270762229,
-        "Two year": 0.2396188850967008
+        "Month-to-month": 0.5501916796819537,
+        "One year": 0.20914383075394008,
+        "Two year": 0.24066448956410622
       }
     },
     "PaperlessBilling": {
@@ -284,8 +329,8 @@
       ],
       "default": "Yes",
       "reference_share": {
-        "No": 0.4072810011376564,
-        "Yes": 0.5927189988623436
+        "No": 0.4077807752378248,
+        "Yes": 0.5922192247621753
       }
     },
     "PaymentMethod": {
@@ -297,59 +342,94 @@
       ],
       "default": "Electronic check",
       "reference_share": {
-        "Bank transfer (automatic)": 0.21928327645051193,
-        "Credit card (automatic)": 0.21629692832764505,
-        "Electronic check": 0.3363196814562002,
-        "Mailed check": 0.22810011376564276
+        "Bank transfer (automatic)": 0.21922476217520942,
+        "Credit card (automatic)": 0.2161010932841119,
+        "Electronic check": 0.3357944057929859,
+        "Mailed check": 0.22887973874769274
+      }
+    },
+    "tenure_bucket": {
+      "categories": [
+        "0-3m",
+        "13-24m",
+        "25m+",
+        "4-12m"
+      ],
+      "default": "25m+",
+      "reference_share": {
+        "0-3m": 0.15078801647025417,
+        "13-24m": 0.14539258838563113,
+        "25m+": 0.5442283117989493,
+        "4-12m": 0.15959108334516542
       }
     }
   },
-  "intercept": -0.3013570650732951,
+  "intercept": -1.9020112135921934,
   "coefficients": [
-    0.07572688260199911,
-    -1.2503739536563483,
-    -0.6211372180551408,
-    0.6074328366753569,
-    -0.08635935201712236,
-    -0.09847045925429354,
-    -0.07222742191214085,
-    -0.1126023893592701,
-    0.02093057745526111,
-    -0.2057603887266736,
-    -0.07075576190704586,
-    -0.11407404936436565,
-    -0.2368242557751496,
-    -0.07075576190704586,
-    0.12275020641078123,
-    -0.5888339708265647,
-    0.6609059140132293,
-    -0.2569017544580854,
-    0.19937094316880433,
-    -0.2569017544580854,
-    -0.12729899998213534,
-    0.07985646978274359,
-    -0.2569017544580854,
-    -0.00778452659607722,
-    -0.011242731956893605,
-    -0.2569017544580854,
-    0.08331467514356976,
-    0.1768529814614834,
-    -0.2569017544580854,
-    -0.10478103827481935,
-    -0.18000893703809576,
-    -0.2569017544580854,
-    0.25208088022477215,
-    -0.17266007546079457,
-    -0.2569017544580854,
-    0.24473201864746202,
-    0.6960664607850257,
-    -0.10319523133156562,
-    -0.7777010407248773,
-    -0.21909105854353325,
-    0.034261247272105076,
-    -0.18121112115852195,
-    -0.10944222100807156,
-    0.2290961843778257,
-    -0.12327265348265554
+    0.08608468308337652,
+    -0.5940420754848145,
+    0.183635072828661,
+    0.062428182186133545,
+    0.004078405962827812,
+    0.004870429988185403,
+    -0.0570373657591474,
+    0.2801000050588907,
+    0.010849179684505467,
+    -0.013062152788668032,
+    -0.011276970088334129,
+    0.009063996984167481,
+    0.06185676249647447,
+    -0.06406973560063794,
+    0.13344801323810795,
+    -0.1356609863422715,
+    -0.22623118303817746,
+    0.13344801323810795,
+    0.09057019669590603,
+    -0.32856917951661735,
+    0.4039787464516307,
+    -0.07762254003917705,
+    0.2201445272875286,
+    -0.07762254003917705,
+    -0.14473496035251646,
+    0.11575196696640219,
+    -0.07762254003917705,
+    -0.04034240003138773,
+    0.050292860306484985,
+    -0.07762254003917705,
+    0.025116706628527764,
+    0.21009674398579614,
+    -0.07762254003917705,
+    -0.13468717705078673,
+    -0.07017950064663828,
+    -0.07762254003917705,
+    0.14558906758165166,
+    -0.07813772167938622,
+    -0.07762254003917705,
+    0.15354728861440053,
+    0.6469796594198315,
+    0.04192635417988611,
+    -0.6911189867038834,
+    -0.17490443878889303,
+    0.1726914656847306,
+    0.024257817317093384,
+    -0.05350028552634808,
+    0.19737882999145706,
+    -0.1703493348863664,
+    0.4000354897106347,
+    -0.03078896288302034,
+    -0.06093033511298776,
+    -0.31052916481879184
+  ],
+  "baseline_score_distribution": [
+    0.37697,
+    0.138009,
+    0.11657,
+    0.084765,
+    0.075678,
+    0.07085,
+    0.0558,
+    0.050831,
+    0.028681,
+    0.001846
   ]
 }

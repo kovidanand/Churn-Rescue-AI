@@ -22,8 +22,6 @@ import {
   BarChart,
   CartesianGrid,
   Legend,
-  Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -59,6 +57,7 @@ import { RiskWhatIfPanel } from './components/RiskWhatIfPanel'
 import { ExecutiveBriefModal } from './components/ExecutiveBriefModal'
 import { LegalTrustModal, type LegalTab } from './components/LegalTrustModal'
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal'
+import { ModelEvaluationView } from './components/ModelEvaluationView'
 import {
   DEFAULT_POLICY_SETTINGS,
   discountOfferName,
@@ -1776,267 +1775,111 @@ function App() {
 
         {/* Model Evaluation Tab */}
         {tab === 'evaluation' && (
-          <section>
-            <h1 className="text-2xl font-semibold tracking-tight text-[#09090B]">
-              Model Evaluation
-            </h1>
-            <p className="mt-0.5 inline-flex items-center text-sm text-zinc-600">
-              Model performance, feature drivers, profit thresholds, and logged
-              outcomes.
-              <HelpPopover
-                label="ROC-AUC"
-                text="A score from 0 to 1 showing how well the model ranks churn risk."
-              />
-            </p>
-            {metricsLoading ? (
-              <div className="mt-5 h-48 animate-pulse rounded-lg border border-zinc-200 bg-zinc-100" />
-            ) : (
-              <article className="mt-5 overflow-x-auto rounded-lg border border-zinc-200 bg-white">
-                <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead className="bg-[#F7F7F5] font-mono text-[10px] uppercase tracking-wider text-zinc-600">
-                    <tr>
-                      <th className="px-5 py-3">Model</th>
-                      <th>Accuracy</th>
-                      <th>Precision</th>
-                      <th>Recall</th>
-                      <th>F1-Score</th>
-                      <th>ROC-AUC</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {metrics &&
-                      Object.entries(metrics.models).map(([name, values]) => {
-                        const label =
-                          name === 'majority_baseline'
-                            ? 'Baseline'
-                            : name === 'logistic_regression'
-                              ? 'Logistic Regression'
-                              : 'Random Forest'
-                        const winner = metrics.best_model === name
-                        return (
+          <ModelEvaluationView
+            metrics={metrics}
+            metricsLoading={metricsLoading}
+            customers={roi?.customers ?? []}
+            baselineDistribution={baseWeights?.baseline_score_distribution}
+            policy={policy}
+            budget={budget}
+            threshold={threshold}
+            onApplyThreshold={(nextThreshold) => {
+              setThreshold(nextThreshold)
+              showToast(`Threshold set to ${nextThreshold.toFixed(2)}`)
+            }}
+            historySection={
+              <article
+                ref={historyRef}
+                className="overflow-hidden rounded-lg border border-zinc-200 bg-white"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#09090B]">
+                      Approved Campaign History
+                    </h2>
+                    <p className="mt-0.5 text-xs text-zinc-600">
+                      {observedStatusLine}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={exportHistory}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium hover:bg-zinc-50"
+                  >
+                    <Download size={14} aria-hidden="true" /> Export History CSV
+                  </button>
+                </div>
+                {history.length ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[680px] text-left text-xs">
+                      <thead className="bg-[#F7F7F5] font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+                        <tr>
+                          <th className="px-5 py-3">Customer</th>
+                          <th>Cohort</th>
+                          <th>Decision</th>
+                          <th>Offer</th>
+                          <th>Outcome</th>
+                          <th>Timestamp</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {history.map((record, index) => (
                           <tr
-                            key={name}
-                            className={`border-t border-zinc-100 text-xs ${
-                              winner ? 'bg-emerald-50/60' : ''
-                            }`}
+                            key={`${record.id ?? record.customer_id}-${index}`}
+                            className="border-t border-zinc-100"
                           >
-                            <td className="px-5 py-3 font-medium">
-                              {label}
-                              {winner && (
-                                <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#059669]">
-                                  Winner
-                                </span>
-                              )}
+                            <td className="px-5 py-3 font-mono font-medium">
+                              {record.customer_id}
                             </td>
-                            <td className="font-mono tabular-nums">
-                              {values.accuracy.toFixed(3)}
+                            <td>
+                              <span className="rounded border border-zinc-200 bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[10px] uppercase text-zinc-700">
+                                {record.cohort_group ?? 'offered'}
+                              </span>
                             </td>
-                            <td className="font-mono tabular-nums">
-                              {values.precision.toFixed(3)}
+                            <td className="capitalize">{record.decision}</td>
+                            <td>{record.offer_name}</td>
+                            <td>
+                              <div className="inline-flex gap-1 py-1">
+                                {(['pending', 'retained', 'churned'] as const).map(
+                                  (status) => (
+                                    <button
+                                      key={status}
+                                      type="button"
+                                      onClick={() =>
+                                        void handleOutcomeChange(record, status)
+                                      }
+                                      className={`rounded border px-2 py-1 font-mono text-[10px] uppercase ${
+                                        (record.outcome ?? 'pending') === status
+                                          ? status === 'retained'
+                                            ? 'border-[#059669] bg-[#059669] text-white'
+                                            : status === 'churned'
+                                              ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
+                                              : 'border-[#09090B] bg-[#09090B] text-white'
+                                          : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
+                                      }`}
+                                    >
+                                      {status}
+                                    </button>
+                                  ),
+                                )}
+                              </div>
                             </td>
-                            <td className="font-mono tabular-nums">
-                              {values.recall.toFixed(3)}
-                            </td>
-                            <td className="font-mono tabular-nums">
-                              {values.f1_score.toFixed(3)}
-                            </td>
-                            <td className="font-mono tabular-nums">
-                              {values.roc_auc.toFixed(3)}
+                            <td className="text-zinc-600">
+                              {new Date(record.timestamp).toLocaleString()}
                             </td>
                           </tr>
-                        )
-                      })}
-                  </tbody>
-                </table>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <div className="p-6 text-sm text-zinc-600">
+                    No campaign decisions have been logged yet.
+                  </div>
+                )}
               </article>
-            )}
-
-            <div className="mt-5 grid gap-5 xl:grid-cols-2">
-              <article className="rounded-lg border border-zinc-200 bg-white p-5">
-                <h2 className="text-sm font-semibold text-[#09090B]">
-                  Top 8 Feature Importances
-                </h2>
-                <div className="mt-4 h-[300px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={metrics?.top_feature_importances ?? []}
-                      layout="vertical"
-                      margin={{ left: 90 }}
-                    >
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        horizontal={false}
-                        stroke="#E4E4E7"
-                      />
-                      <XAxis
-                        type="number"
-                        tick={{ fontSize: 11, fill: '#52525B' }}
-                        axisLine={{ stroke: '#E4E4E7' }}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        type="category"
-                        dataKey="feature"
-                        width={130}
-                        tick={{ fontSize: 11, fill: '#52525B' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          borderColor: '#E4E4E7',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                        }}
-                      />
-                      <Bar
-                        dataKey="importance"
-                        fill="#059669"
-                        radius={[0, 4, 4, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </article>
-
-              <article className="rounded-lg border border-zinc-200 bg-white p-5">
-                <h2 className="text-sm font-semibold text-[#09090B]">
-                  Threshold vs. Profit
-                </h2>
-                <div className="mt-4 h-[300px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={metrics?.threshold_vs_profit ?? []}>
-                      <CartesianGrid
-                        strokeDasharray="3 3"
-                        vertical={false}
-                        stroke="#E4E4E7"
-                      />
-                      <XAxis
-                        dataKey="threshold"
-                        tick={{ fontSize: 11, fill: '#52525B' }}
-                        axisLine={{ stroke: '#E4E4E7' }}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        tickFormatter={(v: number) => `$${v.toLocaleString()}`}
-                        tick={{ fontSize: 11, fill: '#52525B' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip
-                        formatter={(value: unknown) => money(Number(value))}
-                        contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          borderColor: '#E4E4E7',
-                          borderRadius: '6px',
-                          fontSize: '12px',
-                        }}
-                      />
-                      <Line
-                        type="monotone"
-                        dataKey="profit"
-                        stroke="#059669"
-                        strokeWidth={2.5}
-                        dot={{ fill: '#09090B', r: 3 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
-              </article>
-            </div>
-
-            <article
-              ref={historyRef}
-              className="mt-5 overflow-hidden rounded-lg border border-zinc-200 bg-white"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 px-5 py-4">
-                <div>
-                  <h2 className="text-sm font-semibold text-[#09090B]">
-                    Approved Campaign History
-                  </h2>
-                  <p className="mt-0.5 text-xs text-zinc-600">
-                    {observedStatusLine}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={exportHistory}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 text-xs font-medium hover:bg-zinc-50"
-                >
-                  <Download size={14} aria-hidden="true" /> Export History CSV
-                </button>
-              </div>
-              {history.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[680px] text-left text-xs">
-                    <thead className="bg-[#F7F7F5] font-mono text-[10px] uppercase tracking-wider text-zinc-600">
-                      <tr>
-                        <th className="px-5 py-3">Customer</th>
-                        <th>Cohort</th>
-                        <th>Decision</th>
-                        <th>Offer</th>
-                        <th>Outcome</th>
-                        <th>Timestamp</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {history.map((record, index) => (
-                        <tr
-                          key={`${record.id ?? record.customer_id}-${index}`}
-                          className="border-t border-zinc-100"
-                        >
-                          <td className="px-5 py-3 font-mono font-medium">
-                            {record.customer_id}
-                          </td>
-                          <td>
-                            <span className="rounded border border-zinc-200 bg-[#F7F7F5] px-1.5 py-0.5 font-mono text-[10px] uppercase text-zinc-700">
-                              {record.cohort_group ?? 'offered'}
-                            </span>
-                          </td>
-                          <td className="capitalize">{record.decision}</td>
-                          <td>{record.offer_name}</td>
-                          <td>
-                            <div className="inline-flex gap-1 py-1">
-                              {(['pending', 'retained', 'churned'] as const).map(
-                                (status) => (
-                                  <button
-                                    key={status}
-                                    type="button"
-                                    onClick={() =>
-                                      void handleOutcomeChange(record, status)
-                                    }
-                                    className={`rounded border px-2 py-1 font-mono text-[10px] uppercase ${
-                                      (record.outcome ?? 'pending') === status
-                                        ? status === 'retained'
-                                          ? 'border-[#059669] bg-[#059669] text-white'
-                                          : status === 'churned'
-                                            ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
-                                            : 'border-[#09090B] bg-[#09090B] text-white'
-                                        : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
-                                    }`}
-                                  >
-                                    {status}
-                                  </button>
-                                ),
-                              )}
-                            </div>
-                          </td>
-                          <td className="text-zinc-600">
-                            {new Date(record.timestamp).toLocaleString()}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <div className="p-6 text-sm text-zinc-600">
-                  No campaign decisions have been logged yet.
-                </div>
-              )}
-            </article>
-          </section>
+            }
+          />
         )}
       </main>
 

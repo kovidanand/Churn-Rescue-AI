@@ -1,6 +1,7 @@
 export interface ModelWeights {
   model_type: 'logistic_regression'
   version: string
+  engineered_features?: string[]
   feature_names: string[]
   source_features: string[]
   numeric_features: string[]
@@ -19,6 +20,9 @@ export interface ModelWeights {
   >
   intercept: number
   coefficients: number[]
+  platt_coef?: number
+  platt_intercept?: number
+  baseline_score_distribution?: number[]
 }
 
 export type ColumnMapping = Record<string, string>
@@ -34,6 +38,37 @@ export interface CustomerScore {
 
 export interface InferenceOptions {
   useExistingScore?: boolean
+}
+
+const ADDON_SERVICE_COLUMNS = [
+  'OnlineSecurity',
+  'OnlineBackup',
+  'DeviceProtection',
+  'TechSupport',
+  'StreamingTV',
+  'StreamingMovies',
+] as const
+
+const HUMAN_LABELS: Record<string, string> = {
+  tenure: 'Customer tenure (months)',
+  MonthlyCharges: 'Monthly charges ($)',
+  TotalCharges: 'Total charges ($)',
+  SeniorCitizen: 'Senior citizen profile',
+  avg_charge_ratio: 'Monthly bill above historical average',
+  services_count: 'Active add-on services count',
+  is_auto_pay: 'Manual payment method',
+  is_new_monthly: 'New month-to-month account (≤ 12 mo)',
+  'tenure_bucket_0-3m': 'Brand-new account (0–3 mo)',
+  'tenure_bucket_4-12m': 'Early tenure account (4–12 mo)',
+  'tenure_bucket_13-24m': 'Mid tenure account (13–24 mo)',
+  'tenure_bucket_25m+': 'Long-term tenure (25+ mo)',
+  'Contract_Month-to-month': 'Month-to-month contract',
+  'Contract_One year': 'One-year contract',
+  'Contract_Two year': 'Two-year contract',
+  'InternetService_Fiber optic': 'Fiber optic internet',
+  'InternetService_DSL': 'DSL internet',
+  'TechSupport_No': 'No tech support',
+  'PaymentMethod_Electronic check': 'Electronic check payment',
 }
 
 function sigmoid(logit: number): number {
@@ -56,18 +91,100 @@ function hasValue(value: unknown): boolean {
   return value !== null && value !== undefined && String(value).trim() !== ''
 }
 
+function deriveEngineeredFeatures(
+  rawRow: Record<string, unknown>,
+  mapping: ColumnMapping,
+): Record<string, unknown> {
+  const derived: Record<string, unknown> = { ...rawRow }
+
+  const rawTenure = getRawValue(rawRow, mapping, 'tenure')
+  const rawMonthly = getRawValue(rawRow, mapping, 'MonthlyCharges')
+  const rawTotal = getRawValue(rawRow, mapping, 'TotalCharges')
+  const rawContract = getRawValue(rawRow, mapping, 'Contract')
+  const rawPayment = getRawValue(rawRow, mapping, 'PaymentMethod')
+
+  const tenureNum =
+    hasValue(rawTenure) && Number.isFinite(Number(rawTenure))
+      ? Number(rawTenure)
+      : null
+  const monthlyNum =
+    hasValue(rawMonthly) && Number.isFinite(Number(rawMonthly))
+      ? Number(rawMonthly)
+      : null
+  const totalNum =
+    hasValue(rawTotal) && Number.isFinite(Number(rawTotal))
+      ? Number(rawTotal)
+      : null
+
+  if (!hasValue(derived.avg_charge_ratio)) {
+    if (tenureNum === 0) {
+      derived.avg_charge_ratio = 1.0
+    } else if (tenureNum !== null && monthlyNum !== null && totalNum !== null) {
+      const denom = Math.max(totalNum / Math.max(tenureNum, 1), 1)
+      derived.avg_charge_ratio = monthlyNum / denom
+    }
+  }
+
+  if (!hasValue(derived.services_count)) {
+    const anyAddonPresent = ADDON_SERVICE_COLUMNS.some((col) =>
+      hasValue(getRawValue(rawRow, mapping, col)),
+    )
+    if (anyAddonPresent) {
+      derived.services_count = ADDON_SERVICE_COLUMNS.reduce((sum, col) => {
+        const val = getRawValue(rawRow, mapping, col)
+        return sum + (String(val ?? '') === 'Yes' ? 1 : 0)
+      }, 0)
+    }
+  }
+
+  if (!hasValue(derived.tenure_bucket) && tenureNum !== null) {
+    derived.tenure_bucket =
+      tenureNum <= 3
+        ? '0-3m'
+        : tenureNum <= 12
+          ? '4-12m'
+          : tenureNum <= 24
+            ? '13-24m'
+            : '25m+'
+  }
+
+  if (!hasValue(derived.is_auto_pay) && hasValue(rawPayment)) {
+    derived.is_auto_pay = String(rawPayment)
+      .toLowerCase()
+      .includes('automatic')
+      ? 1
+      : 0
+  }
+
+  if (
+    !hasValue(derived.is_new_monthly) &&
+    hasValue(rawContract) &&
+    tenureNum !== null
+  ) {
+    derived.is_new_monthly =
+      String(rawContract) === 'Month-to-month' && tenureNum <= 12 ? 1 : 0
+  }
+
+  return derived
+}
+
 function readableFeatureName(featureName: string): string {
-  const raw = featureName
+  const cleaned = featureName
     .replace(/^numeric__/, '')
     .replace(/^categorical__/, '')
+  if (cleaned in HUMAN_LABELS) return HUMAN_LABELS[cleaned]
+  return cleaned
     .replace(/_/g, ' ')
-  return raw
     .replace(/\b([A-Z])/g, ' $1')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
 function reasonForFeature(featureName: string): string {
+  const cleaned = featureName
+    .replace(/^numeric__/, '')
+    .replace(/^categorical__/, '')
+  if (cleaned in HUMAN_LABELS) return HUMAN_LABELS[cleaned]
   const readable = readableFeatureName(featureName)
   if (featureName.startsWith('numeric__')) {
     return `Higher ${readable}`
@@ -91,7 +208,7 @@ function parseCategoricalFeature(
 }
 
 function transformedValue(
-  rawRow: Record<string, unknown>,
+  enrichedRow: Record<string, unknown>,
   mapping: ColumnMapping,
   featureName: string,
   weights: ModelWeights,
@@ -100,7 +217,7 @@ function transformedValue(
     const sourceFeature = featureName.slice('numeric__'.length)
     const config = weights.numeric[sourceFeature]
     if (!config) return 0
-    const rawValue = getRawValue(rawRow, mapping, sourceFeature)
+    const rawValue = getRawValue(enrichedRow, mapping, sourceFeature)
     const value =
       hasValue(rawValue) && Number.isFinite(Number(rawValue))
         ? Number(rawValue)
@@ -111,7 +228,7 @@ function transformedValue(
   const parsed = parseCategoricalFeature(featureName, weights)
   if (!parsed) return 0
   const config = weights.categorical[parsed.sourceFeature]
-  const rawValue = getRawValue(rawRow, mapping, parsed.sourceFeature)
+  const rawValue = getRawValue(enrichedRow, mapping, parsed.sourceFeature)
   const selected = hasValue(rawValue)
     ? String(rawValue)
     : config.default
@@ -119,7 +236,7 @@ function transformedValue(
 }
 
 function calculateCoverage(
-  rawRow: Record<string, unknown>,
+  enrichedRow: Record<string, unknown>,
   mapping: ColumnMapping,
   weights: ModelWeights,
 ): { pct: number; exactTelcoSchema: boolean } {
@@ -144,18 +261,17 @@ function calculateCoverage(
     (sum, [sourceFeature, variance]) => {
       const sourceColumn = mapping[sourceFeature]
       const present =
-        (sourceColumn ? hasValue(rawRow[sourceColumn]) : false) ||
-        hasValue(rawRow[sourceFeature])
+        (sourceColumn ? hasValue(enrichedRow[sourceColumn]) : false) ||
+        hasValue(enrichedRow[sourceFeature])
       return sum + (present ? variance : 0)
     },
     0,
   )
-  const exactTelcoSchema =
-    weights.source_features.every(
-      (sourceFeature) =>
-        (mapping[sourceFeature] ?? sourceFeature) === sourceFeature &&
-        hasValue(rawRow[sourceFeature]),
-    )
+  const exactTelcoSchema = weights.source_features.every(
+    (sourceFeature) =>
+      (mapping[sourceFeature] ?? sourceFeature) === sourceFeature &&
+      hasValue(enrichedRow[sourceFeature]),
+  )
   return {
     pct:
       totalVariance > 0
@@ -187,19 +303,26 @@ export function scoreCustomerRow(
   const existing = options.useExistingScore
     ? existingScore(rawRow, mapping)
     : null
-  const coverage = calculateCoverage(rawRow, mapping, weights)
+  const enrichedRow = deriveEngineeredFeatures(rawRow, mapping)
+  const coverage = calculateCoverage(enrichedRow, mapping, weights)
 
   let logit = weights.intercept
   const contributions: Array<{ feature: string; contribution: number }> = []
   weights.feature_names.forEach((featureName, index) => {
-    const value = transformedValue(rawRow, mapping, featureName, weights)
+    const value = transformedValue(enrichedRow, mapping, featureName, weights)
     const contribution = weights.coefficients[index] * value
     logit += contribution
     contributions.push({ feature: featureName, contribution })
   })
 
-  const probability =
-    existing ?? sigmoid(logit)
+  if (
+    typeof weights.platt_coef === 'number' &&
+    typeof weights.platt_intercept === 'number'
+  ) {
+    logit = weights.platt_coef * logit + weights.platt_intercept
+  }
+
+  const probability = existing ?? sigmoid(logit)
   const topRiskReasons = contributions
     .filter((item) => item.contribution > 0)
     .sort((a, b) => b.contribution - a.contribution)

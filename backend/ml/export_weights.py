@@ -17,8 +17,8 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.ml.train import DATA_PATH, load_and_clean_data
-
+from backend.ml.features import ENGINEERED_FEATURES, add_engineered_features
+from backend.ml.train import DATA_PATH, METRICS_PATH, load_and_clean_data
 
 MODEL_PATH = PROJECT_ROOT / "backend" / "ml" / "artifacts" / "model.joblib"
 WEIGHTS_PATH = (
@@ -43,7 +43,9 @@ def sigmoid(logit: float) -> float:
     return exp_logit / (1.0 + exp_logit)
 
 
-def export_payload(model: Pipeline, df: pd.DataFrame) -> dict[str, Any]:
+def export_payload(
+    model: Pipeline, df_eng: pd.DataFrame, metrics_meta: dict[str, Any]
+) -> dict[str, Any]:
     preprocessor = model.named_steps["preprocessor"]
     classifier = model.named_steps["classifier"]
     numeric_transformer = preprocessor.named_transformers_.get("numeric")
@@ -62,7 +64,7 @@ def export_payload(model: Pipeline, df: pd.DataFrame) -> dict[str, Any]:
 
     numeric: dict[str, dict[str, float]] = {}
     for index, feature in enumerate(numeric_features):
-        values = pd.to_numeric(df[feature], errors="coerce")
+        values = pd.to_numeric(df_eng[feature], errors="coerce")
         default = float(values.mean())
         numeric[feature] = {
             "mean": float(numeric_transformer.mean_[index]),
@@ -75,8 +77,8 @@ def export_payload(model: Pipeline, df: pd.DataFrame) -> dict[str, Any]:
         categories = [
             str(category) for category in categorical_transformer.categories_[index]
         ]
-        counts = df[feature].astype(str).value_counts(normalize=True)
-        default = str(df[feature].mode(dropna=True).iloc[0])
+        counts = df_eng[feature].astype(str).value_counts(normalize=True)
+        default = str(df_eng[feature].mode(dropna=True).iloc[0])
         categorical[feature] = {
             "categories": categories,
             "default": default,
@@ -86,14 +88,14 @@ def export_payload(model: Pipeline, df: pd.DataFrame) -> dict[str, Any]:
             },
         }
 
-    feature_names = [
-        str(name) for name in preprocessor.get_feature_names_out()
-    ]
+    feature_names = [str(name) for name in preprocessor.get_feature_names_out()]
     coefficients = [float(value) for value in classifier.coef_[0]]
-    return {
+    platt = metrics_meta.get("platt", {})
+    payload: dict[str, Any] = {
         "model_type": "logistic_regression",
-        "version": "telco-v1",
+        "version": "telco-v2-engineered",
         "source": "backend/ml/artifacts/model.joblib",
+        "engineered_features": ENGINEERED_FEATURES,
         "feature_names": feature_names,
         "source_features": numeric_features + categorical_features,
         "numeric_features": numeric_features,
@@ -102,13 +104,17 @@ def export_payload(model: Pipeline, df: pd.DataFrame) -> dict[str, Any]:
         "categorical": categorical,
         "intercept": float(classifier.intercept_[0]),
         "coefficients": coefficients,
+        "baseline_score_distribution": metrics_meta.get(
+            "baseline_score_distribution", []
+        ),
     }
+    if platt.get("applied"):
+        payload["platt_coef"] = float(platt["coef"])
+        payload["platt_intercept"] = float(platt["intercept"])
+    return payload
 
 
-def pure_sigmoid_score(
-    raw_row: dict[str, Any],
-    payload: dict[str, Any],
-) -> float:
+def pure_sigmoid_score(raw_row: dict[str, Any], payload: dict[str, Any]) -> float:
     logit = float(payload["intercept"])
     for feature_name, coefficient in zip(
         payload["feature_names"], payload["coefficients"], strict=True
@@ -129,7 +135,9 @@ def pure_sigmoid_score(
             source_feature = next(
                 (
                     candidate
-                    for candidate in payload["categorical"]
+                    for candidate in sorted(
+                        payload["categorical"], key=len, reverse=True
+                    )
                     if source_feature_and_category.startswith(f"{candidate}_")
                 ),
                 "",
@@ -143,22 +151,48 @@ def pure_sigmoid_score(
             )
             transformed_value = 1.0 if selected == category else 0.0
         logit += coefficient * transformed_value
+
+    if "platt_coef" in payload and "platt_intercept" in payload:
+        logit = payload["platt_coef"] * logit + payload["platt_intercept"]
     return sigmoid(logit)
 
 
-def verify_export(model: Pipeline, payload: dict[str, Any], df: pd.DataFrame) -> None:
-    sample = df.drop(columns=["Churn", "customerID"]).head(25)
-    expected = model.predict_proba(sample)[:, 1]
-    actual = [
-        pure_sigmoid_score(row, payload)
-        for row in sample.to_dict(orient="records")
-    ]
-    maximum_error = float(np.max(np.abs(expected - np.asarray(actual))))
+PARITY_FIXTURES_PATH = (
+    PROJECT_ROOT / "frontend" / "scripts" / "parity_fixtures.json"
+)
+
+
+def verify_export(
+    model: Pipeline, payload: dict[str, Any], df_eng: pd.DataFrame
+) -> list[dict[str, Any]]:
+    sample_df = df_eng.drop(columns=["Churn", "customerID"]).head(25)
+    zero_tenure = df_eng[df_eng["tenure"] == 0].drop(columns=["Churn", "customerID"]).head(1)
+    if len(zero_tenure) > 0:
+        sample_df = pd.concat([sample_df, zero_tenure])
+
+    raw_probs = model.predict_proba(sample_df)[:, 1]
+    if "platt_coef" in payload and "platt_intercept" in payload:
+        logits = np.log(np.clip(raw_probs, 1e-6, 1 - 1e-6) / (1 - np.clip(raw_probs, 1e-6, 1 - 1e-6)))
+        expected = np.asarray(
+            [sigmoid(payload["platt_coef"] * float(l) + payload["platt_intercept"]) for l in logits]
+        )
+    else:
+        expected = raw_probs
+
+    records = sample_df.to_dict(orient="records")
+    actual = np.asarray([pure_sigmoid_score(row, payload) for row in records])
+    maximum_error = float(np.max(np.abs(expected - actual)))
     if maximum_error > 1e-4:
         raise AssertionError(
             f"Exported sigmoid mismatch: maximum error {maximum_error:.8f}"
         )
-    print(f"Verified 25 Telco rows; max sigmoid error: {maximum_error:.8f}")
+    print(
+        f"Verified {len(sample_df)} Telco rows (incl. tenure==0); max sigmoid error: {maximum_error:.8f}"
+    )
+    return [
+        {**row, "expected_probability": round(float(prob), 8)}
+        for row, prob in zip(records, expected, strict=True)
+    ]
 
 
 def main() -> None:
@@ -168,14 +202,23 @@ def main() -> None:
         raise FileNotFoundError(f"Telco dataset not found at {DATA_PATH}")
 
     model = require_pipeline(joblib.load(MODEL_PATH))
-    df = load_and_clean_data(DATA_PATH)
-    payload = export_payload(model, df)
-    verify_export(model, payload, df)
+    df_raw = load_and_clean_data(DATA_PATH)
+    df_eng = add_engineered_features(df_raw)
+    metrics_meta = (
+        json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+        if METRICS_PATH.exists()
+        else {}
+    )
+    payload = export_payload(model, df_eng, metrics_meta)
+    fixtures = verify_export(model, payload, df_eng)
 
     WEIGHTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     with WEIGHTS_PATH.open("w", encoding="utf-8") as file:
         json.dump(payload, file, indent=2, allow_nan=False)
+    with PARITY_FIXTURES_PATH.open("w", encoding="utf-8") as file:
+        json.dump(fixtures, file, indent=2, allow_nan=False)
     print(f"Wrote browser model weights to {WEIGHTS_PATH}")
+    print(f"Wrote parity fixtures to {PARITY_FIXTURES_PATH}")
 
 
 if __name__ == "__main__":

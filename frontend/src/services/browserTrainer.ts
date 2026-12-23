@@ -3,12 +3,23 @@ import type {
   ModelWeights,
 } from './inferenceEngine'
 
+export interface ReliabilityBin {
+  bin_label: string
+  mean_predicted: number
+  actual_rate: number
+  count: number
+}
+
 export interface TrainingMetrics {
   roc_auc: number
+  pr_auc: number
+  brier_score: number
+  top_decile_lift: number
   precision: number
   recall: number
   sample_size: number
   positive_rate: number
+  reliability_bins: ReliabilityBin[]
 }
 
 export interface TrainingResult {
@@ -147,6 +158,71 @@ function rocAuc(labels: number[], probabilities: number[]): number {
   )
 }
 
+function averagePrecision(labels: number[], probabilities: number[]): number {
+  const pairs = labels
+    .map((label, index) => ({ label, probability: probabilities[index] }))
+    .sort((a, b) => b.probability - a.probability)
+  const totalPos = labels.reduce((sum, l) => sum + l, 0)
+  if (!totalPos) return 0
+  let tp = 0
+  let ap = 0
+  for (let i = 0; i < pairs.length; i += 1) {
+    if (pairs[i].label === 1) {
+      tp += 1
+      ap += tp / (i + 1)
+    }
+  }
+  return ap / totalPos
+}
+
+function brierScore(labels: number[], probabilities: number[]): number {
+  if (!labels.length) return 0
+  return (
+    labels.reduce((sum, label, i) => sum + (probabilities[i] - label) ** 2, 0) /
+    labels.length
+  )
+}
+
+function topDecileLift(labels: number[], probabilities: number[]): number {
+  if (!labels.length) return 1
+  const baseRate = labels.reduce((sum, l) => sum + l, 0) / labels.length
+  if (baseRate <= 0) return 1
+  const k = Math.max(1, Math.ceil(labels.length * 0.1))
+  const top = labels
+    .map((label, i) => ({ label, p: probabilities[i] }))
+    .sort((a, b) => b.p - a.p)
+    .slice(0, k)
+  const topRate = top.reduce((sum, item) => sum + item.label, 0) / top.length
+  return topRate / baseRate
+}
+
+function reliabilityBins(
+  labels: number[],
+  probabilities: number[],
+  bins = 5,
+): ReliabilityBin[] {
+  const result: ReliabilityBin[] = []
+  for (let i = 0; i < bins; i += 1) {
+    const lo = i / bins
+    const hi = (i + 1) / bins
+    const matched = labels
+      .map((label, idx) => ({ label, p: probabilities[idx] }))
+      .filter((item) =>
+        i === bins - 1 ? item.p >= lo && item.p <= hi : item.p >= lo && item.p < hi,
+      )
+    if (!matched.length) continue
+    result.push({
+      bin_label: `${Math.round(lo * 100)}–${Math.round(hi * 100)}%`,
+      mean_predicted:
+        matched.reduce((s, x) => s + x.p, 0) / matched.length,
+      actual_rate:
+        matched.reduce((s, x) => s + x.label, 0) / matched.length,
+      count: matched.length,
+    })
+  }
+  return result
+}
+
 function awaitFrame(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0))
 }
@@ -181,6 +257,9 @@ export async function trainCustomModel(
     )
   if (labeled.length < 8) {
     throw new Error('Custom training needs at least 8 labeled rows.')
+  }
+  if (!warning && labeled.length < 200) {
+    warning = `Small sample size (${labeled.length} labeled rows). Collect 200+ rows for stable calibration.`
   }
 
   const split = stratifiedSplit(labeled, (item) => item.label)
@@ -375,6 +454,9 @@ export async function trainCustomModel(
     weights,
     metrics: {
       roc_auc: rocAuc(holdoutLabels, holdoutProbabilities),
+      pr_auc: averagePrecision(holdoutLabels, holdoutProbabilities),
+      brier_score: brierScore(holdoutLabels, holdoutProbabilities),
+      top_decile_lift: topDecileLift(holdoutLabels, holdoutProbabilities),
       precision:
         truePositive / Math.max(truePositive + falsePositive, 1),
       recall:
@@ -383,6 +465,7 @@ export async function trainCustomModel(
       positive_rate:
         holdoutLabels.reduce<number>((sum, label) => sum + label, 0) /
         split.holdout.length,
+      reliability_bins: reliabilityBins(holdoutLabels, holdoutProbabilities, 5),
     },
     warning,
   }

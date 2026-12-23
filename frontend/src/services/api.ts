@@ -59,7 +59,31 @@ export interface CampaignRecord {
   outcome_updated_at?: string
 }
 
+export interface CvMetricSummary {
+  mean: number
+  std: number
+}
+
 export interface MetricsResponse {
+  dataset?: {
+    source: string
+    cleaned_rows: number
+    tenure_zero_rows?: number
+    positive_rate: number
+  }
+  cv?: {
+    n_splits: number
+    stratified: boolean
+    random_state: number
+    tuned_c: number
+  }
+  platt?: {
+    applied: boolean
+    coef: number
+    intercept: number
+    raw_brier: number
+    platt_brier: number
+  }
   best_model: string
   models: Record<
     string,
@@ -71,6 +95,83 @@ export interface MetricsResponse {
       roc_auc: number
     }
   >
+  cv_models?: Record<
+    string,
+    {
+      label: string
+      deployed: boolean
+      metrics: Record<
+        | 'roc_auc'
+        | 'pr_auc'
+        | 'f1'
+        | 'precision'
+        | 'recall'
+        | 'accuracy'
+        | 'brier_score'
+        | 'log_loss'
+        | 'top_decile_lift',
+        CvMetricSummary
+      >
+    }
+  >
+  reliability_curve?: {
+    uncalibrated: Array<{
+      bin_label: string
+      mean_predicted: number
+      actual_rate: number
+      count: number
+    }>
+    promoted: Array<{
+      bin_label: string
+      mean_predicted: number
+      actual_rate: number
+      count: number
+    }>
+  }
+  gains_curve?: Array<{
+    population_pct: number
+    churners_captured_pct: number
+    lift: number
+    random_pct: number
+  }>
+  threshold_curve?: Array<{
+    threshold: number
+    tp: number
+    fp: number
+    tn: number
+    fn: number
+    precision: number
+    recall: number
+    f1: number
+    flagged_count: number
+    flagged_pct: number
+  }>
+  feature_drivers?: Array<{
+    feature: string
+    label: string
+    coefficient: number
+    importance: number
+    direction: 'risk_up' | 'protective'
+  }>
+  subgroup_audit?: Array<{
+    dimension: string
+    group: string
+    count: number
+    actual_churn_rate: number
+    mean_predicted: number
+    calibration_gap: number
+    brier_score: number
+    mrr_at_risk: number
+  }>
+  baseline_score_distribution?: number[]
+  promotion_summary?: {
+    promoted_model: string
+    baseline_auc: number
+    promoted_auc: number
+    baseline_brier: number
+    promoted_brier: number
+    platt_applied: boolean
+  }
   top_feature_importances: Array<{ feature: string; importance: number }>
   threshold_vs_profit: Array<{ threshold: number; profit: number }>
 }
