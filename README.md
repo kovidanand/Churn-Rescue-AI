@@ -1,190 +1,100 @@
-# ChurnGuard — AI Product Manager Case Study
+# ChurnGuard — Profit-Aware Retention Engine
 
-> **Profit-Aware Retention Engine**
->
-> Live product: https://churn-rescue-ai.web.app
->
-> Repository: https://github.com/kovidanand/Churn-Rescue-AI
+> **Live app:** https://churn-rescue-ai.web.app  
+> **Repository:** https://github.com/kovidanand/Churn-Rescue-AI
 
-ChurnGuard is a Firebase-native retention decision workspace that helps subscription businesses stop churn without eroding margin through blanket discounts. It combines calibrated churn prediction, budget-aware offer routing, deterministic policy guardrails, and human approval in one responsive browser application.
+ChurnGuard is a serverless, Firebase-native retention decision workspace built for subscription businesses across **B2B SaaS**, **Fintech & Billing**, and **Telecom & Consumer**. Instead of wasting margin on blanket discounts, it pairs calibrated in-browser machine learning with pre-score data auditing, editable retention policies, deterministic guardrails, holdout lift testing, and human approval.
 
-## Problem & Product Thesis
+## Problem & North Star Metric
 
-Subscription teams commonly treat every at-risk customer as equally actionable. That creates two costly failure modes:
+Subscription teams routinely fall into two failure modes:
 
-- **Blanket discounts** waste margin on customers who would have retained anyway.
-- **Uncontrolled AI outreach** can invent discounts or refund promises.
+- **Blanket discounting** pays margin away to customers who would have retained anyway.
+- **Uncontrolled AI outreach** invents unauthorized discounts or refund promises.
 
-ChurnGuard separates prediction from decision-making. The system estimates churn risk, calculates expected 6-month saved revenue, compares that value with offer cost, and routes only profitable customers into a retention action.
+ChurnGuard separates churn estimation from intervention routing. Every customer is evaluated on expected 6-month saved value (adjusted for gross margin) minus offer cost, and only profitable interventions are routed inside the monthly budget.
 
-### North Star & Guardrail Metrics
+| Metric | Role | Definition |
+| --- | --- | --- |
+| **Net Revenue Retained after Offer Cost** | North Star | Expected 6-month retained value (scaled by gross margin %) minus intervention cost across allocated accounts |
+| **Discount Spend Cap & Budget Adherence** | Guardrail | Per-user `maxDiscountPct`, duration, concierge cost, and monthly retention budget |
+| **Policy Compliance Rate** | Guardrail | Share of drafted emails passing regex checks (discount caps, refund promise block, custom banned phrases) |
+| **Observed Holdout Lift** | Validation | Two-proportion z-test comparing `Offered` vs. deterministic `Holdout Control` outcomes |
 
-| Metric | Definition |
-| --- | --- |
-| **North Star: Net Revenue Retained after Offer Cost** | Expected 6-month retained revenue minus intervention cost, summed across allocated customers |
-| **Discount Spend % of MRR** | Offer cost divided by monthly recurring revenue in the target population |
-| **Policy Compliance Rate** | Percentage of drafted outreach messages passing all deterministic guardrail checks |
+## Verified Model & Evaluation Facts
 
-## What the Product Delivers
+Source: [`frontend/public/data/metrics.json`](frontend/public/data/metrics.json) (5-fold stratified CV, `random_state=42`, `TotalCharges` blanks preserved as `0.0`):
 
-- Interactive budget and churn-threshold simulator
-- 4-segment profit-aware offer router
-- Searchable, risk-tier-filterable customer retention queue
-- Browser-generated outreach grounded in customer risk reasons
-- Deterministic discount and refund policy checks
-- Human approval/dismissal audit trail
-- Client-side CSV import for custom subscriber datasets
-- Firebase Authentication and Cloud Firestore persistence
+- **Dataset:** Telco Customer Churn (`7,043` cleaned rows, `11` rows with `tenure == 0` kept, `26.54%` positive rate)
+- **Promoted Live Model:** `Upgraded Logistic Regression (C=0.1)` with 5 engineered signals (`avg_charge_ratio`, `services_count`, `tenure_bucket`, `is_auto_pay`, `is_new_monthly`)
+- **Platt Recalibration:** Evaluated via nested out-of-fold logits (`applied: false`; raw Brier `0.13423` vs. Platt Brier `0.134304`)
 
-## Architecture & Data Privacy
+| Model | 5-Fold CV ROC-AUC | PR-AUC | Brier Score ↓ | Log Loss ↓ | Top-Decile Lift | F1 @ 0.50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baseline Logistic Regression | `0.8451 ± 0.0134` | `0.6567` | `0.1356` | `0.4175` | `2.88×` | `0.601` |
+| **Upgraded Logistic Regression (`C=0.1`, Live)** | **`0.8480 ± 0.0113`** | **`0.6632`** | **`0.1342`** | **`0.4129`** | **`2.85×`** | **`0.590`** |
+| `HistGradientBoostingClassifier` Benchmark | `0.8428 ± 0.0096` | `0.6527` | `0.1366` | `0.4196` | `2.88×` | `0.576` |
 
-```text
-Offline Python ML Pipeline
-  backend/ml/train.py
-  -> Scikit-Learn Logistic Regression
-  -> 0.8351 ROC-AUC on 7,032 Telco records
-  -> JSON artifacts
+- **Python-to-TypeScript Inference Parity:** Verified via `npm --prefix frontend run check:parity` across **26 real Telco rows (including `tenure=0`)** against exact `model.predict_proba(...)` fixtures (`frontend/scripts/parity_fixtures.json`). Max error on last run: **`0.00000047`** (tolerance `< 1e-4`).
 
-Firebase Spark (Free Tier)
-  Firebase Hosting
-    -> React + TypeScript + Tailwind SPA
-    -> static model_weights.json + metrics.json
-    -> browser inference, universal mapping, custom retraining
+## Multi-Industry Capabilities (Verified in `frontend/src/`)
 
-  Firebase Authentication
-    -> email/password, Google, password reset
+- **Pre-Score Data Quality & Leakage Audit (`frontend/src/services/dataAudit.ts`):** Detects duplicate IDs, missing % per column, constant columns, invalid/negative revenue, extreme outliers (`> 5× IQR` / `p99.5`), class imbalance, and zero-tenure share. Flags post-outcome leakage column names (`churn_date`, `cancel_reason`, etc.), exact target copies, and numeric features with univariate ROC-AUC `> 0.96`. Checks for behavioral/usage/support signals and provides 1-click **Deduplicate IDs**, **Impute Missing (Median)**, and **Exclude Leakage Columns** buttons.
+- **Universal Schema Mapper & Base-Rate Prior Adjustment (`inferenceEngine.ts`, `policySettings.ts`):** Maps any CSV/JSON, published Google Sheets CSV, Supabase REST, or HTTPS endpoint. Supports optional `expectedChurnRatePct` (`0.5%–60%`) prior-odds intercept shift (`logit' = logit + ln((π_org/(1-π_org)) / (π_train/(1-π_train)))`), per-prediction `confidence_tier` (`High`, `Medium`, `Low — Sparse/OOD`), and optional `billing_issue` mapping routing failed-payment accounts to **`Involuntary / Dunning Recovery`** instead of loyalty discounts.
+- **In-Browser Dynamic Trainer in Web Worker (`mlWorker.ts`, `browserTrainer.ts`):** Trains custom L2 Logistic Regression models off the main thread with live progress and a `Cancel` button (with main-thread fallback). Supports up to 20 extra safe non-leakage columns, optional engineered ratios (`revenue_per_tenure_month`, `is_early_tenure_3m`), optional time-ordered holdout splits by date column, and a 3-way baseline comparison (**Dummy Base-Rate Baseline**, **Simple Tenure Rule Baseline**, **Custom ChurnGuard Model**) reporting `ROC-AUC`, `PR-AUC`, `Brier`, `Log Loss`, `ECE`, `Top-Decile Lift`, and `F1`.
+- **Profit-Aware Offer Router & Editable Policy (`PolicySettingsDrawer.tsx`, `retentionEngine.ts`):** Configures `workspaceName`, `expectedChurnRatePct`, `maxDiscountPct`, `discountDurationMonths`, `conciergeCost`, `grossMarginPct`, assumed save rates, refund blocking, and custom banned phrases—persisted per user in Firestore.
+- **Per-Customer Risk Breakdown & What-If Simulator (`RiskWhatIfPanel.tsx`):** Pure CSS diverging bar chart of top 3 risk-increasing (crimson) and top 2 protective (emerald) logit drivers plus live toggles (`Switch to Annual Contract`, `Enable Automatic Payment`, `Add Tech Support`, `Test 10% Lower Bill`).
+- **Closed-Loop Holdout Testing & Executive Brief (`insightsEngine.ts`, `ExecutiveBriefModal.tsx`):** Deterministic FNV-1a `Holdout Group %` (`0%`, `10%`, `20%`), inline `Pending` / `Retained` / `Churned` outcome chips, two-proportion z-test with 95% CI and 80%-power sample-size calculator, Tenure Hazard curve, PSI score-drift banner, Auto-Generated Insight Strip, and 1-click printable **Executive Brief** (`@media print`).
 
-  Cloud Firestore
-    -> per-user campaign approval/dismissal audit trail
-    -> per-user source metadata (no auth tokens or DB passwords)
-    -> localStorage fallback for restricted permissions
+## Architecture & Security
 
-Client-side Decision Engine
-  -> 4-segment offer routing
-  -> expected saved revenue + net expected profit
-  -> deterministic regex policy guardrails
-  -> human approval before campaign logging
-```
+| Layer | Implementation | Security & Privacy Guarantee |
+| --- | --- | --- |
+| **Hosting** | Firebase Hosting (`frontend/dist`) | Free Spark Plan SPA; zero external app server required for live inference |
+| **Authentication** | Firebase Auth (Email/Password, Google, Reset) | Strict auth gating on `/app` (no guest/demo auth bypass); intended-route redirect on sign-in |
+| **Database** | Cloud Firestore (`firestore.rules`) | Strict `request.auth.uid == uid` isolation under `users/{uid}/campaigns`, `users/{uid}/settings/policy`, and `users/{uid}/sources`; campaign `update` locked strictly to `outcome` and `outcome_updated_at` |
+| **Scoring & Training** | Browser Web Worker (`mlWorker.ts`) | Uploaded CSV/JSON rows are processed locally in session memory; raw customer tables are not stored in Firestore or `localStorage` |
+| **Live Connections** | Optional HTTPS REST / Read-Only SQL Bridge | Optional Bearer/API key headers stay strictly in volatile memory; no DB passwords are requested or stored |
+| **Exports** | `frontend/src/services/safeCsv.ts` | RFC-4180 quoting + formula-injection neutralization (prefixes leading `=`, `+`, `-`, `@`, `\t`, `\r` with `'`) |
 
-The live application has no external application backend. `model_weights.json`
-contains the fitted Logistic Regression intercept, coefficients, exact scaler
-means/scales, one-hot categories, and neutral baseline defaults. The browser
-performs the same StandardScaler, one-hot, linear-logit, and sigmoid math
-without sending customer rows to a server.
-
-Private PostgreSQL, MySQL, Snowflake, and BigQuery databases should not be
-contacted from browser JavaScript over raw SQL ports. Run a read-only query in
-a secure environment with the included Python extraction bridge, then upload
-the resulting CSV/JSON feed. Alternatively, expose a read-only HTTPS REST
-endpoint with CORS enabled. API keys and Bearer tokens are held in memory only
-and are never persisted to Firestore or localStorage.
-
-## 4-Segment Profit-Aware Offer Router
-
-| Segment | Eligibility | Cost | Estimated save rate |
-| --- | --- | --- | --- |
-| Concierge Support | High risk, monthly bill >= $70, no tech support | $10 | 35% |
-| Loyalty Discount 15% (3 mo) | High risk, month-to-month contract | 15% x 3 monthly charges | 45% |
-| Onboarding Guide | 35%-threshold risk, tenure <= 12 months | $0 | 20% |
-| No Offer / Protect Margin | Low risk or offer cost exceeds expected savings | $0 | 0% |
-
-Eligible customers are sorted by net expected profit and allocated until the monthly budget is reached.
-
-```text
-expected_6m_saved_revenue =
-  churn_probability × save_rate × (6 × monthly_charges)
-
-net_expected_profit =
-  expected_6m_saved_revenue − offer_cost
-```
-
-## Universal Data Connections
-
-Authenticated workspace users can connect raw CSV/JSON files, published
-Google Sheets CSV URLs, Supabase REST URLs, or JSON REST APIs. The universal
-schema mapper detects common aliases and lets users adjust mappings manually.
-The workspace previews five live predictions and their actual model-driven risk
-reasons before applying a dataset.
-
-Existing scored exports can use their `churn_probability` column. Unscored
-exports are scored by the real base Logistic Regression model in-browser.
-
-### Base Transfer Scoring vs. Custom Retraining
-
-- **Use Base Transfer Scoring** when historical churn labels are unavailable,
-  when testing a new industry, or when the mapped schema has limited coverage.
-  It applies the trained Telco model to the mapped fields and imputes neutral
-  baseline values for unmapped fields.
-- **Use In-Browser Custom Retraining** when the connected data contains a binary
-  historical churn column (`0/1`, `true/false`, `yes/no`, or churned/active).
-  ChurnGuard creates a deterministic stratified 80/20 holdout, trains a
-  lightweight L2 Logistic Regression model, and reports ROC-AUC, precision,
-  recall, sample size, and positive rate. The custom model can be compared
-  with the base model and switched without a server.
-
-## Guardrails & Human-in-the-Loop Safety
-
-Before a campaign is approved:
-
-- Unauthorized discount language is blocked for Concierge Support and Onboarding Guide.
-- Loyalty Discount 15% cannot mention a percentage above 15%.
-- Refund, reimbursement, money-back, and cash-back promises are blocked.
-- A human analyst reviews the final email and explicitly approves or dismisses it.
-- Approved/dismissed decisions are logged to Firestore, with localStorage fallback for restricted permissions.
-
-## Firebase Spark Deployment
-
-The live product uses:
-
-- Firebase Hosting for the React SPA and static ML JSON
-- Firebase Authentication for account access
-- Cloud Firestore for campaign history
-- Browser-only TypeScript for routing and guardrails
-
-No Render service or external application backend is required.
-
-## Local Development
+## Local Verification Commands
 
 ```powershell
-cd frontend
-npm install
-npm run dev
-```
+# TypeScript-to-Python inference parity (26 rows incl. tenure=0)
+npm --prefix frontend run check:parity
 
-Build and deploy:
+# Editable policy guardrails & deterministic holdout tests
+npm --prefix frontend run check:policy
 
-```powershell
-cd frontend
-npm run build
+# Prior shift, leakage detector, safeCsvCell, z-test & dynamic trainer tests
+npm --prefix frontend run check:advanced
 
-cd ..
-firebase deploy --only hosting
-```
+# Static analysis & production build
+npm --prefix frontend run lint
+npm --prefix frontend run build
 
-## Offline ML Reproducibility
-
-```powershell
+# Offline ML training & weight export
 .venv\Scripts\python.exe backend/ml/train.py
+.venv\Scripts\python.exe backend/ml/export_weights.py
+
+# Backend API tests
+.venv\Scripts\python.exe -m pytest -v backend/tests/test_api.py
 ```
 
-The offline pipeline compares a majority-class baseline, Logistic Regression with scaling and one-hot encoding, and Random Forest. The committed evaluation reports `0.8351` ROC-AUC for Logistic Regression.
+### Deploy to Firebase
+
+```powershell
+firebase deploy --only hosting
+# Or include Firestore security rules when changed:
+firebase deploy --only firestore:rules,hosting
+```
 
 ## Screenshots
 
-Add portfolio screenshots under `docs/screenshots/` using these paths:
+Store portfolio captures under `docs/screenshots/` using these paths (capture manually at `1440×900` once signed in):
 
-```text
-docs/screenshots/landing-page.png
-docs/screenshots/roi-simulator.png
-docs/screenshots/retention-queue.png
-```
-
-Recommended captures:
-
-- Landing page: 1440×900, full above-the-fold bento hero
-- ROI simulator: 1440×900, active budget and threshold controls
-- Retention queue: 1440×900, search/filter bar and selected customer panel
-
-## Responsible AI
-
-ChurnGuard uses calibrated tabular ML for probability estimates, not opaque LLM scoring. AI-like outreach copy is deterministic and grounded only in customer risk reasons and the assigned offer. Human approval remains the final control point.
+- `docs/screenshots/landing-hero.png` — Swiss-Editorial Bento hero with live Margin Leak Calculator and `02–04` strip
+- `docs/screenshots/executive-roi.png` — Executive ROI tab with KPI cards, Observed vs. Projected strip, Auto-Generated Insights, and Simulation Controls
+- `docs/screenshots/retention-queue.png` — Retention Queue with confidence/dunning badges, Risk Driver Breakdown, What-If toggles, and guarded outreach draft
+- `docs/screenshots/model-evaluation.png` — 5-fold CV benchmark table, Reliability Curve, Cumulative Gains, Profit Peak Curve, Confusion Matrix, and Tenure Hazard Chart
+- `docs/screenshots/data-audit.png` — Connect Data workspace showing Universal Schema Mapper, Leakage Alert, and 1-click cleaning controls
